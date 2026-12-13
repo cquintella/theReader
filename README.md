@@ -1,24 +1,30 @@
-![theReader: livro aberto com marcador, sobre fundo em tons de papel e laranja](docs/images/thereader-banner.png)
+![theReader: an open book with a bookmark on a paper and orange background](docs/images/thereader-banner.png)
 
 # theReader
 
-Leitor de ebooks open source, leve e personalizável, com núcleo em Rust e primeira interface nativa para macOS.
+Have you ever felt that most ebook readers are clumsy and unattractive, lack features to help you find information, and make reading dense material a burden? That’s why I developed this product: to help me read without interruption.
 
-O projeto está em desenvolvimento. A janela SwiftUI possui abertura inicial de EPUB e de MOBI, AZW3 e AZW4 convertidos pelo Calibre, com leitura por seções. Arquivos com DRM não são suportados. AZW4 é convertido para EPUB e pode perder a diagramação original; a leitura desse formato ainda precisa ser validada com livros reais. O escopo completo de navegação e a interface de leitura ainda estão em implementação.
+[Download theReader for macOS (Apple Silicon)](https://github.com/cquintella/theReader/releases/latest)
 
-- [Especificação de requisitos e Modelo V](docs/especificacao.md)
-- [Análise e decisões pendentes](docs/analise.md)
-- [Proposta de escopo da primeira versão](docs/escopo-primeira-versao.md)
-- [Análise de âncoras e marcações](docs/ancoras-e-marcacoes.md)
-- [Roadmap](docs/roadmap.md)
+[Esse arquivo em Português (Brasil)](README-pt.md)
 
-O desenvolvimento segue Waterfall com Modelo V, com requisitos rastreáveis e verificações vinculadas a cada fase. A leitura básica deverá funcionar offline. A especificação reúne as funcionalidades solicitadas, mas sua presença no documento não significa que já estejam incluídas na primeira versão.
+A lightweight, customizable open-source ebook reader developed in Rust and Swift, what means it has a native macOS interface.
 
-O projeto é licenciado sob a [Mozilla Public License 2.0](LICENSE).
+The project is under development. The SwiftUI app can initially open EPUB files and MOBI, AZW3 with reading organized by section. DRM-protected files are not supported nad won't will.
 
-O aplicativo não foi aprovado pela Apple e não será submetido à aprovação da Apple. As versões distribuídas não são notarizadas, e o macOS pode apresentar avisos ao abri-las.
+The development proccess was an experiment, that followed the Waterfall process with the V-Model, with traceable requirements and verification linked to each phase. Basic reading is intended to work offline. The specification brings together the requested features, but their inclusion in the document does not mean they are already part of the first version.
 
-Para compilar e executar a janela inicial com Xcode e Swift instalados:
+There will be a Pro Version in near feature with advanced AI integration, you will need to register to apply for beta testing.
+
+The project is licensed under the [Mozilla Public License 2.0](LICENSE).
+
+The app has not been approved by Apple and will not be submitted to Apple for approval. Distributed versions are not notarized, and macOS may display warnings when opening them.
+
+---
+
+## Building from scratches
+
+To build and run the initial window with Xcode and Swift installed:
 
 ```sh
 cargo build --manifest-path core/Cargo.toml
@@ -26,37 +32,37 @@ cd macos
 swift run TheReader
 ```
 
-Para criar o pacote de desenvolvimento reconhecido pelo Finder e pelo Dock:
+To create the development app bundle recognized by Finder and the Dock:
 
 ```sh
 ./macos/build-app.sh
 open macos/.build/TheReader.app
 ```
 
-Para gerar um instalador macOS que instala o aplicativo em `/Applications`:
+To generate a macOS installer that installs the app in `/Applications`:
 
 ```sh
 ./macos/build-installer.sh
 open macos/.build/TheReader-0.3.0-macOS-arm64.pkg
 ```
 
-O instalador não é assinado nem notarizado pela Apple.
+The installer is not signed or notarized by Apple.
 
-### Usar o theReader com o Calibre
+### Using theReader with Calibre
 
-1. Instale o theReader em Aplicativos e mantenha o Calibre instalado para abrir livros MOBI, AZW3 e AZW4.
-2. No Finder, selecione um arquivo EPUB e pressione `Command + I`. Em **Abrir com**, escolha theReader e clique em **Alterar Tudo**. Repita com MOBI, AZW3 e AZW4 conforme desejar.
-3. Feche o Calibre e execute o script abaixo, informando o caminho da instalação. Ele desativa o visualizador interno para EPUB, MOBI, AZW3 e AZW4, mantendo os demais formatos. Alternativamente, faça isso em **Preferências → Interface → Comportamento** no Calibre.
+1. Install theReader in Applications and keep Calibre installed to open MOBI, AZW3, and AZW4 books.
+2. In Finder, select an EPUB file and press `Command + I`. Under **Open with**, choose theReader and click **Change All**. Repeat for MOBI, AZW3, and AZW4 as desired.
+3. Close Calibre and run the script below, providing the installation path. It disables Calibre's internal viewer for EPUB, MOBI, AZW3, and AZW4 while preserving the other formats. Alternatively, change these settings in Calibre under **Preferences → Interface → Behavior**.
 
    ```sh
    ./macos/configure-calibre.sh /Applications/calibre.app
    ```
 
-   Use `./macos/configure-calibre.sh --help` para ver outras instruções. Para desfazer a mudança, marque os formatos desejados novamente nas preferências do Calibre.
-4. Abra um livro pelo Calibre. Para escolher um formato específico de um livro, clique com o botão secundário em **Visualizar**.
+   Use `./macos/configure-calibre.sh --help` for further instructions. To undo the change, re-enable the desired formats in Calibre's preferences.
+4. Open a book from Calibre. To choose a specific format for a book, secondary-click **View**.
 
-O Calibre passa ao macOS a abertura dos formatos que não usam o leitor interno. Consulte o [manual do Calibre](https://manual.calibre-ebook.com/en/gui.html#view) e as [instruções da Apple para alterar o aplicativo padrão](https://support.apple.com/guide/mac-help/mh35597/mac).
+Calibre delegates formats that do not use its internal viewer to macOS. See the [Calibre manual](https://manual.calibre-ebook.com/en/gui.html#view) and [Apple's instructions for changing the default app](https://support.apple.com/guide/mac-help/mh35597/mac).
 
-Para abrir arquivos pelo ícone do Dock, execute o pacote `.app`. Ao iniciar com `swift run`, o aplicativo encaminha a execução para esse pacote se ele já tiver sido construído. Reconstrua o pacote após alterações no código. A conversão de MOBI, AZW3 e AZW4 usa o Calibre instalado em `/Applications/calibre.app`. O pacote é destinado ao desenvolvimento e ainda não está preparado para distribuição.
+To open files using the Dock icon, run the `.app` bundle. When launched with `swift run`, the app forwards execution to that bundle if it has already been built. Rebuild the bundle after code changes. MOBI, AZW3, and AZW4 conversion uses Calibre installed at `/Applications/calibre.app`. The bundle is intended for development and is not yet ready for distribution.
 
-O alvo de produto é qualquer geração de Apple Silicon e a versão mais recente do macOS. O macOS 13 declarado no pacote é provisório e ainda não aplica essa política de suporte; os requisitos de hardware e sistema ainda precisam ser verificados na distribuição.
+The intended target is every Apple Silicon generation and the latest macOS release. The macOS 13 requirement declared in the package is provisional and does not yet implement that support policy; hardware and system requirements still need to be verified for distribution.
