@@ -1,7 +1,7 @@
-"Sobre o TheReader" = "About TheReader";
+"Sobre o theReader" = "About theReader";
 "Autor" = "Author";
 "Abrir livro…" = "Open Book…";
-"Ajuda do TheReader" = "TheReader Help";
+"Ajuda do theReader" = "theReader Help";
 "Ajuda" = "Help";
 "Seu espaço de leitura." = "Your reading space.";
 "Abrindo livro…" = "Opening book…";
@@ -38,7 +38,7 @@
 "Português (Brasil)" = "Portuguese (Brazil)";
 "English" = "English";
 "Livro de capa vermelha" = "Red covered book";
-"Abrindo TheReader" = "Opening TheReader";
+"Abrindo theReader" = "Opening theReader";
 "Página %lld de %lld · Seção %lld de %lld" = "Page %lld of %lld · Section %lld of %lld";
 "Selecione um arquivo EPUB ou MOBI." = "Select an EPUB or MOBI file.";
 "Aguarde a abertura do livro atual." = "Wait for the current book to open.";

@@ -5,8 +5,8 @@
     <key>CFBundleDevelopmentRegion</key><string>pt_BR</string>
     <key>CFBundleExecutable</key><string>TheReader</string>
     <key>CFBundleIdentifier</key><string>com.thereader.app</string>
-    <key>CFBundleName</key><string>TheReader</string>
-    <key>CFBundleDisplayName</key><string>TheReader</string>
+    <key>CFBundleName</key><string>theReader</string>
+    <key>CFBundleDisplayName</key><string>theReader</string>
     <key>CFBundleIconFile</key><string>AppIcon</string>
     <key>CFBundlePackageType</key><string>APPL</string>
     <key>CFBundleShortVersionString</key><string>0.2.0</string>

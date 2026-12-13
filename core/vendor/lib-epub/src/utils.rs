@@ -103,7 +103,7 @@ pub fn compression_method_check<R: Read + Seek>(
             CompressionMethod::Stored | CompressionMethod::Deflated => continue,
             method => {
                 return Err(EpubError::UnusableCompressionMethod {
-                    file: file.name().to_string(),
+                    file: file.name()?.into_owned(),
                     method: method.to_string(),
                 });
             }

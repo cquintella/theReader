@@ -9,7 +9,7 @@ struct HelpView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                Text("Ajuda do TheReader").font(.headline)
+                Text("Ajuda do theReader").font(.headline)
                 Spacer()
                 Button("Fechar") { dismiss() }
                     .keyboardShortcut(.cancelAction)

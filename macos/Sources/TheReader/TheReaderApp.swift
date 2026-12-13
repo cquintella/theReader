@@ -118,7 +118,7 @@ struct TheReaderApp: App {
         .defaultSize(width: 520, height: 760)
         .commands {
             CommandGroup(replacing: .appInfo) {
-                Button(localized("Sobre o TheReader")) {
+                Button(localized("Sobre o theReader")) {
                     let credits = NSMutableAttributedString(string: "\(localized("Autor")): Carlos A. Quintella\ncaq@intelliurb.com\nGitHub: https://github.com/cquintella/theReader")
                     let linkText = "https://github.com/cquintella/theReader"
                     let range = (credits.string as NSString).range(of: linkText)
@@ -126,7 +126,7 @@ struct TheReaderApp: App {
                         credits.addAttribute(.link, value: url, range: range)
                     }
                     NSApp.orderFrontStandardAboutPanel(options: [
-                        .applicationName: "TheReader",
+                        .applicationName: "theReader",
                         .applicationVersion: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.2.0",
                         .credits: credits
                     ])
@@ -138,7 +138,7 @@ struct TheReaderApp: App {
                     .keyboardShortcut("o")
             }
             CommandGroup(replacing: .help) {
-                Button(localized("Ajuda do TheReader")) { isShowingHelp = true }
+                Button(localized("Ajuda do theReader")) { isShowingHelp = true }
                     .keyboardShortcut("?", modifiers: .command)
             }
         }
@@ -214,7 +214,7 @@ private struct SplashView: View {
             }
         }
         .ignoresSafeArea()
-        .accessibilityLabel("Abrindo TheReader")
+        .accessibilityLabel("Abrindo theReader")
     }
 }
 
@@ -226,7 +226,7 @@ private struct WelcomeView: View {
         VStack(spacing: 0) {
             Spacer()
             VStack(spacing: 18) {
-                Text("TheReader")
+                Text("theReader")
                     .font(.system(size: 38, weight: .regular, design: .serif))
                     .accessibilityAddTraits(.isHeader)
                 Text("Seu espaço de leitura.")
