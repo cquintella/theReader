@@ -8,8 +8,9 @@ Build a local TheReader macOS application bundle for development.
 Usage: ./macos/build-app.sh [--disable-swiftpm-sandbox]
 
 Builds the Rust import helper and Swift application in debug mode, then places
-TheReader.app under macos/.build. The bundle declares support for EPUB and MOBI
-so books can be opened from Finder or dropped on the Dock icon. MOBI conversion
+TheReader.app under macos/.build. The bundle declares support for EPUB, MOBI,
+AZW3 and AZW4 so books can be opened from Finder or dropped on the Dock icon.
+MOBI, AZW3 and AZW4 conversion
 requires Calibre installed in /Applications/calibre.app.
 
 Example:

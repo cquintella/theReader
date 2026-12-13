@@ -5,8 +5,8 @@ Este documento reúne funcionalidades planejadas. A inclusão de um item não de
 ## Formatos
 
 - **DjVu:** avaliar leitura, navegação e recursos de acessibilidade para documentos de páginas fixas. TODO: escolher e validar o mecanismo de leitura, suas licenças e integração com o núcleo Rust.
-- **AZW3:** avaliar abertura e navegação de arquivos AZW3 sem DRM. TODO: validar o suporte com livros reais e definir mensagens para conteúdo protegido ou incompatível.
-- **AZW4:** avaliar abertura e navegação de arquivos AZW4 sem DRM. TODO: verificar as variantes do formato com arquivos reais e definir mensagens para conteúdo protegido ou incompatível.
+- **AZW3:** ampliar a validação da abertura e navegação de livros sem DRM convertidos pelo Calibre.
+- **AZW4:** validar com livros reais a conversão pelo Calibre e avaliar a preservação do layout de páginas fixas.
 
 ## Leitura e estudo
 

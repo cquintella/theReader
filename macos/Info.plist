@@ -9,8 +9,8 @@
     <key>CFBundleDisplayName</key><string>theReader</string>
     <key>CFBundleIconFile</key><string>AppIcon</string>
     <key>CFBundlePackageType</key><string>APPL</string>
-    <key>CFBundleShortVersionString</key><string>0.2.0</string>
-    <key>CFBundleVersion</key><string>2</string>
+    <key>CFBundleShortVersionString</key><string>0.3.0</string>
+    <key>CFBundleVersion</key><string>3</string>
     <key>LSMinimumSystemVersion</key><string>13.0</string>
     <key>NSHighResolutionCapable</key><true/>
     <key>CFBundleDocumentTypes</key>
@@ -26,6 +26,18 @@
             <key>CFBundleTypeRole</key><string>Viewer</string>
             <key>LSHandlerRank</key><string>Alternate</string>
             <key>LSItemContentTypes</key><array><string>com.thereader.mobi</string></array>
+        </dict>
+        <dict>
+            <key>CFBundleTypeName</key><string>AZW3 Book</string>
+            <key>CFBundleTypeRole</key><string>Viewer</string>
+            <key>LSHandlerRank</key><string>Alternate</string>
+            <key>LSItemContentTypes</key><array><string>com.thereader.azw3</string></array>
+        </dict>
+        <dict>
+            <key>CFBundleTypeName</key><string>AZW4 Book</string>
+            <key>CFBundleTypeRole</key><string>Viewer</string>
+            <key>LSHandlerRank</key><string>Alternate</string>
+            <key>LSItemContentTypes</key><array><string>com.thereader.azw4</string></array>
         </dict>
     </array>
     <key>UTImportedTypeDeclarations</key>
@@ -44,6 +56,20 @@
         <key>UTTypeTagSpecification</key><dict>
             <key>public.filename-extension</key><array><string>mobi</string></array>
             <key>public.mime-type</key><string>application/x-mobipocket-ebook</string>
+        </dict>
+    </dict><dict>
+        <key>UTTypeIdentifier</key><string>com.thereader.azw3</string>
+        <key>UTTypeDescription</key><string>Kindle AZW3 Book</string>
+        <key>UTTypeConformsTo</key><array><string>public.data</string></array>
+        <key>UTTypeTagSpecification</key><dict>
+            <key>public.filename-extension</key><array><string>azw3</string></array>
+        </dict>
+    </dict><dict>
+        <key>UTTypeIdentifier</key><string>com.thereader.azw4</string>
+        <key>UTTypeDescription</key><string>Kindle AZW4 Book</string>
+        <key>UTTypeConformsTo</key><array><string>public.data</string></array>
+        <key>UTTypeTagSpecification</key><dict>
+            <key>public.filename-extension</key><array><string>azw4</string></array>
         </dict>
     </dict></array>
 </dict>

@@ -29,7 +29,7 @@ enum BookLoadingError: LocalizedError {
         switch self {
         case .missingHelper: localized("Compile o núcleo Rust antes de abrir um livro.")
         case .missingCalibre: localized("O Calibre não foi encontrado em Aplicativos.")
-        case .conversionFailed: localized("O Calibre não conseguiu converter o arquivo MOBI.")
+        case .conversionFailed: localized("O Calibre não conseguiu converter o livro. O arquivo pode estar protegido por DRM, corrompido ou ser incompatível.")
         case .importFailed(let message): "\(localized("Não foi possível abrir o EPUB")): \(message)"
         case .emptyBook: localized("O livro não contém seções de leitura disponíveis.")
         }
@@ -56,7 +56,7 @@ enum BookLoader {
         try FileManager.default.createDirectory(at: resources, withIntermediateDirectories: true)
         do {
             var epub = input
-            if input.pathExtension.lowercased() == "mobi" {
+            if ["mobi", "azw3", "azw4"].contains(input.pathExtension.lowercased()) {
                 let calibre = URL(fileURLWithPath: "/Applications/calibre.app/Contents/MacOS/ebook-convert")
                 guard FileManager.default.isExecutableFile(atPath: calibre.path) else { throw BookLoadingError.missingCalibre }
                 epub = root.appendingPathComponent("converted.epub")
@@ -120,12 +120,28 @@ enum BookLoader {
     }
 }
 
+private enum SidebarTab: String, CaseIterable {
+    case contents, bookmarks, highlights, notes
+
+    var title: LocalizedStringKey {
+        switch self {
+        case .contents: "Índice"
+        case .bookmarks: "Marcadores"
+        case .highlights: "Destaques"
+        case .notes: "Anotações"
+        }
+    }
+}
+
 struct ReadingView: View {
     let book: PreparedBook
     @StateObject private var markings = MarkingController()
     @State private var currentSection = 0
     @State private var isIndexVisible = false
-    @State private var isMarkingsVisible = false
+    @State private var sidebarTab: SidebarTab = .contents
+    @State private var isSelectingMarkings = false
+    @State private var selectedMarkingIDs: Set<String> = []
+    @State private var isConfirmingDeletion = false
     @State private var isAddingNote = false
     @State private var editingMarking: Marking?
     @State private var noteDraft = ""
@@ -137,6 +153,7 @@ struct ReadingView: View {
     @State private var isMenuVisible = false
     @AppStorage("readingTheme") private var theme = ReadingTheme.light.rawValue
     @AppStorage("readingFontScale") private var fontScale = 100
+    @AppStorage("readingToolbarPinned") private var isToolbarPinned = false
 
     private func showPageIndicator() {
         isPageIndicatorVisible = true
@@ -159,21 +176,22 @@ struct ReadingView: View {
                     markings: markings,
                     pageChanged: { currentPage = $0; sectionPages = $1 },
                     toggleIndex: { isIndexVisible.toggle() },
+                    toggleMarkings: {
+                        if isIndexVisible && sidebarTab == .bookmarks { isIndexVisible = false }
+                        else { sidebarTab = .bookmarks; isIndexVisible = true }
+                    },
                     addNote: { markings.beginNote { noteDraft = ""; isAddingNote = true } },
                     previousSection: { if currentSection > 0 { openSectionAtEnd = true; currentSection -= 1 } },
                     nextSection: { if currentSection + 1 < book.sections.count { openSectionAtEnd = false; currentSection += 1 } },
                     hasPreviousSection: currentSection > 0,
                     hasNextSection: currentSection + 1 < book.sections.count
                 )
-                if isMenuVisible {
+                if isMenuVisible || isToolbarPinned {
                     readingMenu
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                 }
                 if isIndexVisible {
                     indexPanel
-                }
-                if isMarkingsVisible {
-                    markingsPanel
                 }
             }
             .overlay(alignment: .bottom) {
@@ -201,7 +219,16 @@ struct ReadingView: View {
         }
         .onAppear { markings.configure(bookHash: book.hash, section: book.sections[currentSection]) }
         .onChange(of: currentSection) { index in markings.setSection(book.sections[index]) }
-        .onChange(of: book.hash) { _ in currentSection = 0; markings.configure(bookHash: book.hash, section: book.sections[0]) }
+        .onChange(of: sidebarTab) { _ in
+            isSelectingMarkings = false
+            selectedMarkingIDs.removeAll()
+        }
+        .onChange(of: book.hash) { _ in
+            currentSection = 0
+            isSelectingMarkings = false
+            selectedMarkingIDs.removeAll()
+            markings.configure(bookHash: book.hash, section: book.sections[0])
+        }
         .sheet(isPresented: $isAddingNote, onDismiss: { markings.cancelNote() }) {
             NoteEditor(text: $noteDraft, title: "Anotação", onSave: {
                 markings.saveNote(noteDraft)
@@ -217,6 +244,19 @@ struct ReadingView: View {
         .alert("Marcações", isPresented: Binding(get: { markings.error != nil }, set: { if !$0 { markings.error = nil } })) {
             Button("OK", role: .cancel) { markings.error = nil }
         } message: { Text(markings.error ?? "") }
+        .confirmationDialog("Excluir marcações selecionadas?", isPresented: $isConfirmingDeletion, titleVisibility: .visible) {
+            Button("Excluir selecionadas", role: .destructive) {
+                for item in markings.items where selectedMarkingIDs.contains(item.id) {
+                    markings.delete(item)
+                    if markings.error != nil { break }
+                    selectedMarkingIDs.remove(item.id)
+                }
+                if selectedMarkingIDs.isEmpty { isSelectingMarkings = false }
+            }
+            Button("Cancelar", role: .cancel) { }
+        } message: {
+            Text("As marcações selecionadas serão excluídas.")
+        }
     }
 
     private var readingMenu: some View {
@@ -226,14 +266,6 @@ struct ReadingView: View {
                     .help("Índice").accessibilityLabel("Índice")
                 Button { openSectionAtEnd = false; currentSection = 0; (markings.webView as? ReadingWebView)?.goToStart() } label: { ReaderIcon(kind: .home) }
                     .help("Ir para a capa").accessibilityLabel("Ir para a capa")
-                Menu("Marcar") {
-                    Button("Marcador") { markings.addSelection(kind: "bookmark") }
-                    Button("Destacar") { markings.addSelection(kind: "highlight") }
-                    Button("Anotação…") {
-                        markings.beginNote { noteDraft = ""; isAddingNote = true }
-                    }
-                    Button("Ver marcações") { isMarkingsVisible.toggle() }
-                }
                 Button("≪") { (markings.webView as? ReadingWebView)?.movePages(-10) }
                     .help("Voltar dez páginas").accessibilityLabel("Voltar dez páginas")
                     .disabled(currentSection == 0 && currentPage == 1)
@@ -263,6 +295,16 @@ struct ReadingView: View {
                     ReaderIcon(kind: .palette)
                 }
                 .help("Tema").accessibilityLabel("Tema")
+                Button { NSApp.sendAction(Selector(("showSettingsWindow:")), to: nil, from: nil) } label: {
+                    Image(systemName: "gearshape")
+                }
+                .help("Preferências").accessibilityLabel("Preferências")
+                Button { isToolbarPinned.toggle() } label: {
+                    Image(systemName: isToolbarPinned ? "pin.fill" : "pin")
+                }
+                .help(Text(LocalizedStringKey(isToolbarPinned ? "Desafixar barra" : "Fixar barra")))
+                .accessibilityLabel(Text(LocalizedStringKey(isToolbarPinned ? "Desafixar barra" : "Fixar barra")))
+                .accessibilityValue(isToolbarPinned ? Text("Ativada") : Text("Desativada"))
             }
             Text(book.title).font(.caption).lineLimit(1)
         }
@@ -271,57 +313,117 @@ struct ReadingView: View {
         .padding(8)
     }
 
-    private var indexPanel: some View {
-                    VStack(alignment: .leading, spacing: 0) {
-                        HStack {
-                            Text("Índice").font(.headline)
-                            Spacer()
-                            Button("Fechar") { isIndexVisible = false }
-                        }.padding()
-                        Divider()
-                        List(book.navigation) { entry in
-                            Button(entry.label) {
-                                let path = entry.path.split(separator: "#", maxSplits: 1).first.map(String.init) ?? entry.path
-                                if let index = book.sections.firstIndex(of: path) {
-                                    openSectionAtEnd = false
-                                    currentSection = index
-                                    isIndexVisible = false
-                                }
-                            }
-                            .buttonStyle(.plain)
-                            .padding(.leading, CGFloat(min(entry.depth, 8)) * 12)
-                        }
-                    }
-                    .frame(width: 280)
-                    .frame(maxHeight: .infinity)
-                    .background(.regularMaterial)
-                    .shadow(radius: 8)
-                    .transition(.move(edge: .leading))
+    private var visibleMarkings: [Marking] {
+        let kind: String
+        switch sidebarTab {
+        case .contents: return []
+        case .bookmarks: kind = "bookmark"
+        case .highlights: kind = "highlight"
+        case .notes: kind = "note"
+        }
+        return markings.items.filter { $0.kind == kind }
     }
 
-    private var markingsPanel: some View {
-                    VStack(alignment: .leading) {
-                        HStack { Text("Marcações").font(.headline); Spacer(); Button("Fechar") { isMarkingsVisible = false } }.padding()
-                        List {
-                            ForEach(markings.items) { item in
-                                VStack(alignment: .leading) {
-                                    Button(item.quote) {
-                                        if let index = book.sections.firstIndex(of: item.section) {
-                                            currentSection = index
-                                            markings.reveal(item)
-                                            isMarkingsVisible = false
-                                        }
-                                    }.buttonStyle(.plain).lineLimit(3)
-                                    if !item.note.isEmpty { MarkdownPreview(text: item.note).font(.caption).lineLimit(3) }
-                                    Button("Editar anotação") { editingMarking = item; noteDraft = item.note }.font(.caption)
-                                    Button("Excluir", role: .destructive) { markings.delete(item) }.font(.caption)
+    private var indexPanel: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack {
+                Text("Biblioteca de leitura").font(.headline)
+                Spacer()
+                if sidebarTab != .contents {
+                    Button {
+                        isSelectingMarkings.toggle()
+                        selectedMarkingIDs.removeAll()
+                    } label: { Image(systemName: isSelectingMarkings ? "xmark" : "trash") }
+                    .disabled(visibleMarkings.isEmpty && !isSelectingMarkings)
+                    .help(Text(LocalizedStringKey(isSelectingMarkings ? "Cancelar seleção" : "Selecionar marcações para excluir")))
+                    .accessibilityLabel(Text(LocalizedStringKey(isSelectingMarkings ? "Cancelar seleção" : "Selecionar marcações para excluir")))
+                }
+                Button("Fechar") {
+                    isIndexVisible = false
+                    isSelectingMarkings = false
+                    selectedMarkingIDs.removeAll()
+                }
+            }.padding()
+            Picker("Exibir", selection: $sidebarTab) {
+                ForEach(SidebarTab.allCases, id: \.self) { tab in
+                    Text(tab.title).tag(tab)
+                }
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+            .padding(.horizontal)
+            .padding(.bottom, 8)
+            Divider()
+            if sidebarTab == .contents {
+                List(book.navigation) { entry in
+                    Button(entry.label) {
+                        let path = entry.path.split(separator: "#", maxSplits: 1).first.map(String.init) ?? entry.path
+                        if let index = book.sections.firstIndex(of: path) {
+                            openSectionAtEnd = false
+                            currentSection = index
+                            isIndexVisible = false
+                        }
+                    }
+                    .buttonStyle(.plain)
+                    .padding(.leading, CGFloat(min(entry.depth, 8)) * 12)
+                }
+            } else {
+                markingsList
+            }
+        }
+        .frame(width: 380)
+        .frame(maxHeight: .infinity)
+        .background(.regularMaterial)
+        .shadow(radius: 8)
+        .transition(.move(edge: .leading))
+    }
+
+    private var markingsList: some View {
+        VStack(alignment: .leading) {
+            if isSelectingMarkings {
+                HStack {
+                    Text("Selecione as marcações para excluir.").font(.caption)
+                    Spacer()
+                    Button("Excluir selecionadas", role: .destructive) { isConfirmingDeletion = true }
+                        .disabled(selectedMarkingIDs.isEmpty)
+                }.padding(.horizontal)
+            }
+            List {
+                ForEach(visibleMarkings) { item in
+                    HStack(alignment: .top) {
+                        if isSelectingMarkings {
+                            Toggle(isOn: Binding(
+                                get: { selectedMarkingIDs.contains(item.id) },
+                                set: { selected in
+                                    if selected { selectedMarkingIDs.insert(item.id) }
+                                    else { selectedMarkingIDs.remove(item.id) }
                                 }
+                            )) { Text(item.quote).lineLimit(1) }
+                            .labelsHidden()
+                            .toggleStyle(.checkbox)
+                            .accessibilityLabel(Text(item.quote))
+                        }
+                        VStack(alignment: .leading) {
+                            Button(item.quote) {
+                                if isSelectingMarkings {
+                                    if !selectedMarkingIDs.insert(item.id).inserted { selectedMarkingIDs.remove(item.id) }
+                                } else if let index = book.sections.firstIndex(of: item.section) {
+                                    currentSection = index
+                                    markings.reveal(item)
+                                    isIndexVisible = false
+                                }
+                            }.buttonStyle(.plain).lineLimit(3)
+                            if !item.note.isEmpty { MarkdownPreview(text: item.note).font(.caption).lineLimit(3) }
+                            if !isSelectingMarkings && item.kind == "note" {
+                                Button("Editar anotação") { editingMarking = item; noteDraft = item.note }.font(.caption)
                             }
                         }
                     }
-                    .frame(width: 320).frame(maxHeight: .infinity)
-                    .background(.regularMaterial).shadow(radius: 8)
+                }
+            }
+        }
     }
+
 }
 
 private struct ReaderIcon: View {
@@ -482,6 +584,7 @@ private struct BookDocument: NSViewRepresentable {
     @ObservedObject var markings: MarkingController
     let pageChanged: (Int, Int) -> Void
     let toggleIndex: () -> Void
+    let toggleMarkings: () -> Void
     let addNote: () -> Void
     let previousSection: () -> Void
     let nextSection: () -> Void
@@ -500,6 +603,7 @@ private struct BookDocument: NSViewRepresentable {
 
     func updateNSView(_ view: ReadingWebView, context: Context) {
         view.toggleIndex = toggleIndex
+        view.toggleMarkings = toggleMarkings
         view.addNote = addNote
         view.previousSection = previousSection
         view.nextSection = nextSection
@@ -518,6 +622,7 @@ private struct BookDocument: NSViewRepresentable {
 
 private final class ReadingWebView: WKWebView, WKNavigationDelegate {
     var toggleIndex: (() -> Void)?
+    var toggleMarkings: (() -> Void)?
     var addNote: (() -> Void)?
     var previousSection: (() -> Void)?
     var nextSection: (() -> Void)?
@@ -573,6 +678,7 @@ private final class ReadingWebView: WKWebView, WKNavigationDelegate {
             self.addContextItem(to: menu, title: "Consultar dicionário web", action: #selector(self.lookupWeb), enabled: true)
             menu.addItem(.separator())
             self.addContextItem(to: menu, title: "Incluir marcador", action: #selector(self.createBookmark), enabled: true)
+            self.addContextItem(to: menu, title: "Destacar", action: #selector(self.createHighlight), enabled: true)
             self.addContextItem(to: menu, title: "Incluir anotação", action: #selector(self.createNote), enabled: true)
             menu.popUp(positioning: nil, at: point, in: self)
         }
@@ -600,6 +706,7 @@ private final class ReadingWebView: WKWebView, WKNavigationDelegate {
     }
 
     @objc private func createBookmark() { markings?.addSelection(kind: "bookmark") }
+    @objc private func createHighlight() { markings?.addSelection(kind: "highlight") }
     @objc private func createNote() { addNote?() }
 
     override func setFrameSize(_ newSize: NSSize) {
@@ -683,9 +790,20 @@ private final class ReadingWebView: WKWebView, WKNavigationDelegate {
         if let keyMonitor { NSEvent.removeMonitor(keyMonitor); self.keyMonitor = nil }
         guard window != nil else { return }
         keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
-            guard let self, event.window === self.window,
-                  event.modifierFlags.intersection([.command, .control, .option, .shift]).isEmpty else { return event }
+            guard let self, event.window === self.window else { return event }
             if event.window?.firstResponder is NSTextView { return event }
+            let modifiers = event.modifierFlags.intersection([.command, .control, .option, .shift])
+            if modifiers == [.command, .shift] {
+                switch event.charactersIgnoringModifiers?.lowercased() {
+                case "b": self.createBookmark()
+                case "h": self.createHighlight()
+                case "n": self.createNote()
+                case "m": self.toggleMarkings?()
+                default: return event
+                }
+                return nil
+            }
+            guard modifiers.isEmpty else { return event }
             switch event.keyCode {
             case 48:
                 self.toggleIndex?()

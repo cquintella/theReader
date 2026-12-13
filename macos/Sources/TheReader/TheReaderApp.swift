@@ -18,16 +18,17 @@ struct TheReaderApp: App {
     @State private var loadingURL: URL?
     @State private var isShowingSplash = true
     @State private var isShowingHelp = false
+    @State private var isShowingAbout = false
     @State private var importError: String?
     @AppStorage("appLanguage") private var appLanguage = "pt-BR"
 
-    private let bookTypes: [UTType] = ["epub", "mobi"].compactMap {
+    private let bookTypes: [UTType] = ["epub", "mobi", "azw3", "azw4"].compactMap {
         UTType(filenameExtension: $0, conformingTo: .data)
     }
 
     private func openBook(_ url: URL) {
-        guard url.isFileURL, ["epub", "mobi"].contains(url.pathExtension.lowercased()) else {
-            importError = localized("Selecione um arquivo EPUB ou MOBI.")
+        guard url.isFileURL, ["epub", "mobi", "azw3", "azw4"].contains(url.pathExtension.lowercased()) else {
+            importError = localized("Selecione um arquivo EPUB, MOBI, AZW3 ou AZW4.")
             return
         }
         guard !isLoading else {
@@ -59,16 +60,13 @@ struct TheReaderApp: App {
             Group {
                 if let book {
                     ReadingView(book: book)
+                } else if isShowingSplash && !isLoading {
+                    SplashView()
                 } else {
                     WelcomeView(openBook: { isShowingImporter = true }, openHelp: { isShowingHelp = true })
                 }
             }
                 .overlay { if isLoading { ProgressView("Abrindo livro…").padding().background(.regularMaterial) } }
-                .overlay {
-                    if isShowingSplash && book == nil && !isLoading {
-                        SplashView().allowsHitTesting(false)
-                    }
-                }
                 .task {
                     try? await Task.sleep(for: .seconds(1.5))
                     isShowingSplash = false
@@ -113,24 +111,17 @@ struct TheReaderApp: App {
                 .sheet(isPresented: $isShowingHelp) {
                     HelpView()
                 }
+                .sheet(isPresented: $isShowingAbout) {
+                    AboutView()
+                        .environment(\.locale, Locale(identifier: appLanguage))
+                }
                 .environment(\.locale, Locale(identifier: appLanguage))
         }
         .defaultSize(width: 520, height: 760)
         .commands {
             CommandGroup(replacing: .appInfo) {
                 Button(localized("Sobre o theReader")) {
-                    let credits = NSMutableAttributedString(string: "\(localized("Autor")): Carlos A. Quintella\ncaq@intelliurb.com\nGitHub: https://github.com/cquintella/theReader")
-                    let linkText = "https://github.com/cquintella/theReader"
-                    let range = (credits.string as NSString).range(of: linkText)
-                    if let url = URL(string: linkText) {
-                        credits.addAttribute(.link, value: url, range: range)
-                    }
-                    NSApp.orderFrontStandardAboutPanel(options: [
-                        .applicationName: "theReader",
-                        .applicationVersion: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.2.0",
-                        .credits: credits
-                    ])
-                    NSApp.activate(ignoringOtherApps: true)
+                    isShowingAbout = true
                 }
             }
             CommandGroup(replacing: .newItem) {
@@ -146,6 +137,51 @@ struct TheReaderApp: App {
             PreferencesView()
                 .environment(\.locale, Locale(identifier: appLanguage))
         }
+    }
+}
+
+private struct AboutView: View {
+    @Environment(\.dismiss) private var dismiss
+    @State private var isShowingAssociation = false
+
+    var body: some View {
+        VStack(spacing: 12) {
+            Image(nsImage: NSApp.applicationIconImage).resizable().scaledToFit().frame(width: 80, height: 80)
+            Text("theReader").font(.title)
+            Text("\(localized("Versão")) \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.3.0")")
+                .foregroundStyle(.secondary)
+            Text("\(localized("Autor")): Carlos A. Quintella")
+            Link("caq@intelliurb.com", destination: URL(string: "mailto:caq@intelliurb.com")!)
+            Link("GitHub", destination: URL(string: "https://github.com/cquintella/theReader")!)
+            Button("Associe arquivos ao tR") { isShowingAssociation = true }
+                .padding(.top, 4)
+            Button("Fechar") { dismiss() }.keyboardShortcut(.cancelAction)
+        }
+        .padding(24)
+        .frame(width: 400)
+        .sheet(isPresented: $isShowingAssociation) { AssociationHelpView() }
+    }
+}
+
+private struct AssociationHelpView: View {
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text("Associe arquivos ao tR").font(.headline)
+            Text("No Finder, selecione um arquivo EPUB, pressione ⌘I e escolha theReader em Abrir com. Clique em Alterar Tudo. Repita para MOBI, AZW3 e AZW4.")
+            Text("Para usar o theReader no Calibre, feche o Calibre e execute este comando na pasta do projeto, ajustando o caminho da instalação se necessário:")
+            Text("./macos/configure-calibre.sh /Applications/calibre.app")
+                .font(.system(.body, design: .monospaced)).textSelection(.enabled)
+            Text("O script está disponível no repositório do projeto. O Calibre usará o aplicativo padrão do macOS para esses formatos.")
+            Link("Abrir repositório no GitHub", destination: URL(string: "https://github.com/cquintella/theReader")!)
+            HStack {
+                Spacer()
+                Button("Fechar") { dismiss() }.keyboardShortcut(.cancelAction)
+            }
+        }
+        .padding(24)
+        .frame(width: 520)
     }
 }
 
@@ -205,16 +241,68 @@ private final class ApplicationDelegate: NSObject, NSApplicationDelegate {
 
 private struct SplashView: View {
     var body: some View {
-        ZStack {
-            Color(red: 0.96, green: 0.93, blue: 0.88)
-            if let url = Bundle.module.url(forResource: "splash", withExtension: "png"),
-               let image = NSImage(contentsOf: url) {
-                Image(nsImage: image).resizable().scaledToFit()
-                    .accessibilityLabel("Livro de capa vermelha")
+        Text("tR")
+        .font(.custom("Times New Roman", size: 180))
+        .foregroundStyle(.orange)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(SplashWindowStyle())
+        .accessibilityLabel("Abrindo theReader")
+    }
+}
+
+private struct SplashWindowStyle: NSViewRepresentable {
+    func makeNSView(context: Context) -> SplashWindowStyleView { SplashWindowStyleView() }
+    func updateNSView(_ view: SplashWindowStyleView, context: Context) {}
+}
+
+private final class SplashWindowStyleView: NSView {
+    private weak var styledWindow: NSWindow?
+    private var originalBackground: NSColor?
+    private var originalOpaque = true
+    private var originalShadow = true
+    private var originalTitlebarTransparent = false
+    private var originalTitleVisibility: NSWindow.TitleVisibility = .visible
+    private var originalFullSizeContent = false
+    private var originalButtonVisibility: [NSWindow.ButtonType: Bool] = [:]
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        restoreWindow()
+        guard let window else { return }
+        styledWindow = window
+        originalBackground = window.backgroundColor
+        originalOpaque = window.isOpaque
+        originalShadow = window.hasShadow
+        originalTitlebarTransparent = window.titlebarAppearsTransparent
+        originalTitleVisibility = window.titleVisibility
+        originalFullSizeContent = window.styleMask.contains(.fullSizeContentView)
+        for type in [NSWindow.ButtonType.closeButton, .miniaturizeButton, .zoomButton] {
+            if let button = window.standardWindowButton(type) {
+                originalButtonVisibility[type] = button.isHidden
+                button.isHidden = true
             }
         }
-        .ignoresSafeArea()
-        .accessibilityLabel("Abrindo theReader")
+        window.isOpaque = false
+        window.backgroundColor = .clear
+        window.hasShadow = false
+        window.styleMask.insert(.fullSizeContentView)
+        window.titlebarAppearsTransparent = true
+        window.titleVisibility = .hidden
+    }
+
+    private func restoreWindow() {
+        guard let window = styledWindow else { return }
+        window.backgroundColor = originalBackground
+        window.isOpaque = originalOpaque
+        window.hasShadow = originalShadow
+        window.titlebarAppearsTransparent = originalTitlebarTransparent
+        window.titleVisibility = originalTitleVisibility
+        if !originalFullSizeContent { window.styleMask.remove(.fullSizeContentView) }
+        for (type, isHidden) in originalButtonVisibility {
+            window.standardWindowButton(type)?.isHidden = isHidden
+        }
+        originalButtonVisibility.removeAll()
+        styledWindow = nil
     }
 }
 
