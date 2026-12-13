@@ -4,6 +4,8 @@
 
 [Baixar o theReader para macOS (Apple Silicon)](https://github.com/cquintella/theReader/releases/latest) · [English](README.md)
 
+[Manual de identidade visual](docs/identidade-visual.md)
+
 Leitor de ebooks open source, leve e personalizável, com núcleo em Rust e primeira interface nativa para macOS.
 
 O projeto está em desenvolvimento. A janela SwiftUI possui abertura inicial de EPUB e de MOBI, AZW3 e AZW4 convertidos pelo Calibre, com leitura por seções. Arquivos com DRM não são suportados. AZW4 é convertido para EPUB e pode perder a diagramação original; a leitura desse formato ainda precisa ser validada com livros reais. O escopo completo de navegação e a interface de leitura ainda estão em implementação.

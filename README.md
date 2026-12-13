@@ -8,6 +8,8 @@ Have you ever felt that most ebook readers are clumsy and unattractive, lack fea
 
 [Esse arquivo em Português (Brasil)](README-pt.md)
 
+[Visual identity manual (Portuguese)](docs/identidade-visual.md)
+
 A lightweight, customizable open-source ebook reader developed in Rust and Swift, what means it has a native macOS interface.
 
 The project is under development. The SwiftUI app can initially open EPUB files and MOBI, AZW3 with reading organized by section. DRM-protected files are not supported nad won't will.
