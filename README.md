@@ -1,3 +1,5 @@
+![theReader: livro aberto com marcador, sobre fundo em tons de papel e laranja](docs/images/thereader-banner.png)
+
 # theReader
 
 Leitor de ebooks open source, leve e personalizável, com núcleo em Rust e primeira interface nativa para macOS.
