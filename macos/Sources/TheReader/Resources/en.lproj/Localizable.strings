@@ -53,3 +53,7 @@
 "O Calibre não conseguiu converter o arquivo MOBI." = "Calibre could not convert the MOBI file.";
 "O livro não contém seções de leitura disponíveis." = "The book has no available reading sections.";
 "Não foi possível abrir o EPUB" = "Could not open the EPUB";
+"Consultar dicionário do computador" = "Look Up in Dictionary";
+"Consultar dicionário web" = "Look Up on the Web";
+"Incluir marcador" = "Add Bookmark";
+"Incluir anotação" = "Add Note";

@@ -159,6 +159,7 @@ struct ReadingView: View {
                     markings: markings,
                     pageChanged: { currentPage = $0; sectionPages = $1 },
                     toggleIndex: { isIndexVisible.toggle() },
+                    addNote: { markings.beginNote { noteDraft = ""; isAddingNote = true } },
                     previousSection: { if currentSection > 0 { openSectionAtEnd = true; currentSection -= 1 } },
                     nextSection: { if currentSection + 1 < book.sections.count { openSectionAtEnd = false; currentSection += 1 } },
                     hasPreviousSection: currentSection > 0,
@@ -481,6 +482,7 @@ private struct BookDocument: NSViewRepresentable {
     @ObservedObject var markings: MarkingController
     let pageChanged: (Int, Int) -> Void
     let toggleIndex: () -> Void
+    let addNote: () -> Void
     let previousSection: () -> Void
     let nextSection: () -> Void
     let hasPreviousSection: Bool
@@ -498,6 +500,7 @@ private struct BookDocument: NSViewRepresentable {
 
     func updateNSView(_ view: ReadingWebView, context: Context) {
         view.toggleIndex = toggleIndex
+        view.addNote = addNote
         view.previousSection = previousSection
         view.nextSection = nextSection
         view.hasPreviousSection = hasPreviousSection
@@ -515,6 +518,7 @@ private struct BookDocument: NSViewRepresentable {
 
 private final class ReadingWebView: WKWebView, WKNavigationDelegate {
     var toggleIndex: (() -> Void)?
+    var addNote: (() -> Void)?
     var previousSection: (() -> Void)?
     var nextSection: (() -> Void)?
     var hasPreviousSection = false
@@ -530,6 +534,73 @@ private final class ReadingWebView: WKWebView, WKNavigationDelegate {
         didSet { if fontScale != oldValue { applyFontScale() } }
     }
     private var keyMonitor: Any?
+    private var contextText = ""
+    private var contextPoint = NSPoint.zero
+
+    override func rightMouseDown(with event: NSEvent) {
+        let point = convert(event.locationInWindow, from: nil)
+        let y = isFlipped ? point.y : bounds.height - point.y
+        let script = """
+        (() => {
+          const x = \(Double(point.x)), y = \(Double(y));
+          const selection = window.getSelection();
+          if (selection && !selection.isCollapsed && selection.rangeCount > 0) {
+            const hit = Array.from(selection.getRangeAt(0).getClientRects()).some(r => x >= r.left && x <= r.right && y >= r.top && y <= r.bottom);
+            if (hit) return selection.toString();
+          }
+          const range = document.caretRangeFromPoint(x, y);
+          if (!range || !selection || range.startContainer.nodeType !== Node.TEXT_NODE) return '';
+          const text = range.startContainer.textContent, position = range.startOffset;
+          let segmenter;
+          try { segmenter = new Intl.Segmenter(document.documentElement.lang || undefined, {granularity: 'word'}); }
+          catch (_) { segmenter = new Intl.Segmenter(undefined, {granularity: 'word'}); }
+          const segments = segmenter.segment(text);
+          for (const word of segments) {
+            if (word.isWordLike && position >= word.index && position <= word.index + word.segment.length) {
+              range.setStart(range.startContainer, word.index); range.setEnd(range.startContainer, word.index + word.segment.length);
+              selection.removeAllRanges(); selection.addRange(range); return word.segment;
+            }
+          }
+          return '';
+        })()
+        """
+        evaluateJavaScript(script) { [weak self] value, _ in
+            guard let self, let text = value as? String, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+            self.contextText = text
+            self.contextPoint = point
+            let menu = NSMenu()
+            self.addContextItem(to: menu, title: "Consultar dicionário do computador", action: #selector(self.lookupLocal), enabled: true)
+            self.addContextItem(to: menu, title: "Consultar dicionário web", action: #selector(self.lookupWeb), enabled: true)
+            menu.addItem(.separator())
+            self.addContextItem(to: menu, title: "Incluir marcador", action: #selector(self.createBookmark), enabled: true)
+            self.addContextItem(to: menu, title: "Incluir anotação", action: #selector(self.createNote), enabled: true)
+            menu.popUp(positioning: nil, at: point, in: self)
+        }
+    }
+
+    private func addContextItem(to menu: NSMenu, title: String, action: Selector, enabled: Bool) {
+        let item = NSMenuItem(title: localized(title), action: action, keyEquivalent: "")
+        item.target = self
+        item.isEnabled = enabled
+        menu.addItem(item)
+    }
+
+    @objc private func lookupLocal() {
+        showDefinition(for: NSAttributedString(string: contextText), at: contextPoint)
+    }
+
+    @objc private func lookupWeb() {
+        let language = UserDefaults.standard.string(forKey: "appLanguage") == "en" ? "en" : "pt"
+        var components = URLComponents()
+        components.scheme = "https"
+        components.host = "\(language).wiktionary.org"
+        components.path = "/w/index.php"
+        components.queryItems = [URLQueryItem(name: "search", value: contextText)]
+        if let url = components.url { NSWorkspace.shared.open(url) }
+    }
+
+    @objc private func createBookmark() { markings?.addSelection(kind: "bookmark") }
+    @objc private func createNote() { addNote?() }
 
     override func setFrameSize(_ newSize: NSSize) {
         super.setFrameSize(newSize)

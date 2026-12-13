@@ -13,6 +13,8 @@ O desenvolvimento segue Waterfall com Modelo V, com requisitos rastreáveis e ve
 
 O projeto é licenciado sob a [Mozilla Public License 2.0](LICENSE).
 
+O aplicativo não foi aprovado pela Apple e não será submetido à aprovação da Apple. As versões distribuídas não são notarizadas, e o macOS pode apresentar avisos ao abri-las.
+
 Para compilar e executar a janela inicial com Xcode e Swift instalados:
 
 ```sh
@@ -27,6 +29,15 @@ Para criar o pacote de desenvolvimento reconhecido pelo Finder e pelo Dock:
 ./macos/build-app.sh
 open macos/.build/TheReader.app
 ```
+
+Para gerar um instalador macOS que instala o aplicativo em `/Applications`:
+
+```sh
+./macos/build-installer.sh
+open macos/.build/TheReader-0.2.0-macOS-arm64.pkg
+```
+
+O instalador não é assinado nem notarizado pela Apple.
 
 Para abrir arquivos pelo ícone do Dock, execute o pacote `.app`. Ao iniciar com `swift run`, o aplicativo encaminha a execução para esse pacote se ele já tiver sido construído. Reconstrua o pacote após alterações no código. O suporte inicial a MOBI usa o Calibre instalado em `/Applications/calibre.app`. O pacote é destinado ao desenvolvimento e ainda não está preparado para distribuição.
 

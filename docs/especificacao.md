@@ -36,6 +36,12 @@ Carlos aprovou o Waterfall com Modelo V, a interface gráfica plugável e a iden
 
 **RF18 · Ajuda.** Disponibilizar a ajuda do aplicativo em HTML. TODO: definir conteúdo, acesso offline, navegação e apresentação na interface nativa.
 
+**RF19 · Caderno de leitura.** Reunir destaques e anotações de um livro em um documento Markdown e exportá-lo com referências à edição e a cada trecho. Permitir escolher um destino em um vault do Obsidian. TODO: definir o formato do link e o comportamento para âncoras que não possam ser recuperadas.
+
+**RF20 · Citações rastreáveis.** Copiar uma passagem com autor, título, edição e localização disponíveis. Identificar quando o livro não fornecer a página impressa, sem inventá-la. TODO: definir os formatos de citação e os metadados mínimos.
+
+**RF21 · Menu contextual de leitura.** Ao clicar com o botão secundário em uma palavra ou trecho selecionado, apresentar junto ao ponto de interação comandos para consultar o dicionário do computador ou um dicionário web, criar marcador e criar anotação. Marcadores e anotações aceitam palavras e trechos selecionados. TODO: validar idiomas e resultados dos dicionários.
+
 ## Voz e inteligência artificial
 
 **RF07 · Ouvir.** Ler em voz alta a partir da posição atual ou seleção. Oferecer voz, idioma, velocidade, pausa, retomada, parada e deslocamento por frase. Destacar a frase falada e permitir desligar o acompanhamento visual.
