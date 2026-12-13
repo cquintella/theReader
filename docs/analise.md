@@ -5,6 +5,7 @@ Estado: em elaboração. Esta análise complementa a [especificação](especific
 ## Decisões já registradas
 
 - Núcleo em Rust independente da interface; primeira interface nativa para macOS.
+- Licença do projeto: Mozilla Public License 2.0 (MPL-2.0).
 - Waterfall com Modelo V, requisitos rastreáveis e escopo fechado por versão após aprovação.
 - Tauri e Windows nativo são possibilidades para versões futuras. O mecanismo de extensão e os contratos de interface ainda dependem de projeto e aprovação.
 
@@ -13,7 +14,7 @@ Estado: em elaboração. Esta análise complementa a [especificação](especific
 1. **Escopo da primeira versão.** TODO: selecionar os requisitos e critérios de aceite que entram na versão inicial. Recomenda-se definir um fluxo completo de abertura, leitura, navegação e retomada; decidir separadamente voz, tradução e provedores de IA.
 2. **Compatibilidade editorial.** TODO: delimitar versões de EPUB e variantes de MOBI, layout fixo, DRM e escrita da direita para a esquerda. Validar com livros reais de procedência e edição registradas.
 3. **Interface macOS e ligação com Rust.** TODO: avaliar alternativas de toolkit nativo e integração com o núcleo, incluindo acessibilidade, distribuição e manutenção, antes de escolher.
-4. **Licença e dependências.** TODO: escolher licença do projeto e avaliar bibliotecas, fontes, modelos e respectivas condições de distribuição.
+4. **Dependências e conteúdo de terceiros.** TODO: avaliar bibliotecas, fontes, modelos e respectivas condições de distribuição e compatibilidade com a MPL-2.0.
 5. **Plataformas e distribuição.** TODO: definir versões de macOS e arquiteturas suportadas, forma de instalação e requisitos de assinatura e distribuição.
 6. **Posição e paginação.** TODO: especificar identificação de edição e âncoras em conteúdo não textual, resolução de âncoras inválidas e regras quando o livro muda. Definir como o total de páginas e o salto funcionam durante cálculo e rolagem contínua.
 7. **Tradução e voz.** TODO: decidir escopo, persistência, idiomas e critérios de qualidade; avaliar serviços e motores com execução real. Esclarecer se há necessidade de integração direta com o aplicativo ChatGPT além da API OpenAI.

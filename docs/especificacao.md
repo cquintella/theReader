@@ -93,7 +93,7 @@ Como expansão, permitir perguntas sobre uma seleção ou capítulo. Mostrar os 
 
 **Hacker e KISS.** Cada comando tem uma única regra, acionada por menu, barra, teclado ou CLI quando aplicável. Preferências legíveis, documentadas e restauráveis. Adicionar interfaces de extensão quando houver um consumidor concreto. Começar por provedores de tradução e voz, sem criar um sistema geral de plugins.
 
-**Open source.** Publicar código, instruções de compilação, contratos, exemplos de configuração, guia de contribuição e critérios de teste. Manter modelos, fontes e livros separados da distribuição até verificar as licenças. TODO: decidir entre licença permissiva e copyleft antes da publicação.
+**Open source.** Publicar código, instruções de compilação, contratos, exemplos de configuração, guia de contribuição e critérios de teste. O projeto utiliza a Mozilla Public License 2.0 (MPL-2.0). Manter modelos, fontes e livros separados da distribuição até verificar as licenças.
 
 **Leveza.** Carregar voz neural e LLM apenas sob demanda. Medir tempo até a primeira página legível, latência de virada, tempo até estabilizar o total, pico de memória e CPU em repouso. Registrar hardware, macOS, edição, modo de leitura e cache frio ou quente. TODO: estabelecer orçamentos após medir o protótipo no Mac de referência.
 
