@@ -8,6 +8,7 @@ O projeto está em desenvolvimento. A janela SwiftUI possui uma implementação 
 - [Análise e decisões pendentes](docs/analise.md)
 - [Proposta de escopo da primeira versão](docs/escopo-primeira-versao.md)
 - [Análise de âncoras e marcações](docs/ancoras-e-marcacoes.md)
+- [Roadmap](docs/roadmap.md)
 
 O desenvolvimento segue Waterfall com Modelo V, com requisitos rastreáveis e verificações vinculadas a cada fase. A leitura básica deverá funcionar offline. A especificação reúne as funcionalidades solicitadas, mas sua presença no documento não significa que já estejam incluídas na primeira versão.
 
