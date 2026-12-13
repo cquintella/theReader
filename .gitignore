@@ -1,0 +1,17 @@
+# Rust build artifacts
+/target/
+
+# macOS metadata
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Xcode user-specific state and generated data
+**/xcuserdata/
+**/*.xcuserstate
+**/DerivedData/
+
+# Editor temporary files
+*~
+*.swp
+*.swo
