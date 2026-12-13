@@ -22,6 +22,20 @@ Carlos aprovou o Waterfall com Modelo V, a interface gráfica plugável e a iden
 
 **RF06 · Imersão.** Permitir tela cheia e janela com barra de ferramentas visível ou oculta. Manter comandos acessíveis pelos menus e teclado nos dois estados. Usar ícones acompanhados de descrição, atalho e nome acessível.
 
+**RF12 · Marcadores.** Criar e remover marcadores associados a trechos específicos do livro por âncoras persistentes. Listar os marcadores de um livro e navegar ao trecho correspondente. Preservar os marcadores ao fechar e reabrir o aplicativo e ao repaginar.
+
+**RF13 · Destaques.** Permitir selecionar e destacar trechos do livro, listar e remover os destaques e navegar ao trecho correspondente. Persistir os destaques entre sessões e preservá-los ao repaginar, sem modificar o arquivo original.
+
+**RF14 · Anotações.** Criar, editar, consultar e remover anotações em Markdown associadas a trechos do livro. Listar as anotações e navegar ao trecho correspondente. Persistir o conteúdo Markdown e a associação entre sessões, sem modificar o arquivo original.
+
+**RF15 · Significado de palavras.** Permitir selecionar uma palavra no livro e consultar seu significado, mantendo o contexto da leitura. TODO: definir fonte do dicionário, idiomas, comportamento offline e tratamento de palavras não encontradas.
+
+**RF16 · Sincronização com Calibre.** Sincronizar automaticamente e nos dois sentidos marcadores, destaques e anotações entre o TheReader e o Calibre. A abertura como visualizador externo está definida em RF10. TODO: validar a interface JSON do Calibre 9.20, a compatibilidade das âncoras e a fidelidade do Markdown com livros reais. A posição de leitura permanece local na primeira versão. Identidade, pareamento e política de conflitos seguem [Âncoras e marcações](ancoras-e-marcacoes.md).
+
+**RF17 · Atalhos personalizáveis.** Permitir consultar e alterar os atalhos de teclado dos comandos do aplicativo em Preferences e restaurar os padrões. Persistir as alterações entre sessões; identificar conflitos entre comandos e informar quando uma combinação não puder ser utilizada. Manter os comandos acessíveis por menus e tecnologias assistivas.
+
+**RF18 · Ajuda.** Disponibilizar a ajuda do aplicativo em HTML. TODO: definir conteúdo, acesso offline, navegação e apresentação na interface nativa.
+
 ## Voz e inteligência artificial
 
 **RF07 · Ouvir.** Ler em voz alta a partir da posição atual ou seleção. Oferecer voz, idioma, velocidade, pausa, retomada, parada e deslocamento por frase. Destacar a frase falada e permitir desligar o acompanhamento visual.
@@ -121,6 +135,10 @@ O núcleo recebe do mecanismo de layout o mapeamento entre intervalos e páginas
 
 **RNF03 · Interface moderna.** Dar prioridade ao texto com margens generosas, hierarquia tipográfica clara e barra compacta que possa ser ocultada. Agrupar os comandos por tarefa. Em janelas estreitas, recolher ações secundárias em um menu acessível. Usar foco visível, rótulos acessíveis e estados distinguíveis sem depender apenas da cor.
 
+**Direção visual da leitura.** Adotar uma interface minimalista inspirada na experiência de leitura do Apple Books: texto como elemento principal, controles discretos e espaço de leitura livre de distrações. Manter identidade gráfica própria, os modos de composição e rolagem, acesso a marcações e comandos por teclado e tecnologias assistivas. Validar a proposta visual antes da implementação.
+
+**Atalho do menu.** Por padrão, `Command + Shift + M` alterna entre abrir e fechar o menu de leitura quando o aplicativo está ativo; o atalho pode ser alterado em Preferences. TODO: verificar conflitos com atalhos configurados no macOS e manter o comando acessível pelo menu do aplicativo.
+
 **Desenhos para validação.** Representar página única por uma folha e dupla por duas folhas com uma lombada central. Para leitura contínua, mostrar duas folhas empilhadas com a segunda parcialmente visível. Para leitura paginada, mostrar uma folha com canto virado. Manter os dois seletores independentes. Validar protótipos em janela e tela cheia antes de aprovar o projeto visual.
 
 # Metodologia de desenvolvimento
@@ -149,6 +167,9 @@ O núcleo recebe do mecanismo de layout o mapeamento entre intervalos e páginas
 | RF05 e RF06 | Aplicar fonte instalada do Google Fonts, ativar console e ocultar a barra. Recuperar controles pelo teclado em tela cheia, com foco anunciado. |
 | RF07 | Pausar, mudar a composição e retomar mantém a frase em andamento. O VoiceOver percorre uma dupla em ordem editorial. |
 | RF08 e RF09 | Traduzir a segunda página da dupla e redimensionar preserva o intervalo original. Interromper e retomar um livro evita repetir segmentos concluídos. Recusar envio remoto impede a transmissão. |
+| RF12 a RF14 | Criar marcador, destaque e anotação Markdown em trechos de um livro real; repaginar, fechar e reabrir. Listar e navegar às passagens; editar a anotação e remover cada marcação. Confirmar que o original permanece intacto. |
+| RF15 e RF16 | TODO: definir fonte e idiomas do dicionário. Em instalação real do Calibre, criar, alterar e remover marcações em ambos os aplicativos e verificar sincronização; exercitar conflitos e âncoras não resolvidas sem perda silenciosa. Definir condições e resultados esperados após verificar as interfaces disponíveis. |
+| RF17 | Alterar um atalho em Preferences, verificar sua ação, fechar e reabrir o aplicativo, verificar a persistência, identificar conflito com outro comando e restaurar o padrão. |
 | RNF01 | Compilar e testar o núcleo sem framework gráfico. Em cada interface da versão, abrir a mesma edição e reproduzir a navegação e a retomada pelo trecho salvo, mesmo com paginações distintas. |
 | RNF02 e RNF03 | Conferir a origem dos desenhos, a legibilidade em diferentes escalas de tela e o reconhecimento dos comandos nos quatro temas. Validar foco, teclado e nomes acessíveis em cada interface. |
 
