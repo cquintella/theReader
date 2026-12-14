@@ -64,6 +64,7 @@
 "Livro de capa vermelha" = "Red covered book";
 "Abrindo theReader" = "Opening theReader";
 "Página %lld de %lld · Seção %lld de %lld" = "Page %lld of %lld · Section %lld of %lld";
+"Páginas %lld–%lld de %lld · Seção %lld de %lld" = "Pages %lld–%lld of %lld · Section %lld of %lld";
 "Selecione um arquivo EPUB ou MOBI." = "Select an EPUB or MOBI file.";
 "Selecione um arquivo EPUB, MOBI, AZW3 ou AZW4." = "Select an EPUB, MOBI, AZW3 or AZW4 file.";
 "Aguarde a abertura do livro atual." = "Wait for the current book to open.";
@@ -77,6 +78,10 @@
 "O Calibre não foi encontrado em Aplicativos." = "Calibre was not found in Applications.";
 "O Calibre não conseguiu converter o arquivo MOBI." = "Calibre could not convert the MOBI file.";
 "O Calibre não conseguiu converter o livro. O arquivo pode estar protegido por DRM, corrompido ou ser incompatível." = "Calibre could not convert the book. The file may be DRM-protected, damaged or incompatible.";
+"Suporte o projeto" = "Support the project";
+"Chave Pix" = "Pix key";
+"Uma página" = "One page";
+"Duas páginas" = "Two pages";
 "O livro não contém seções de leitura disponíveis." = "The book has no available reading sections.";
 "Não foi possível abrir o EPUB" = "Could not open the EPUB";
 "Consultar dicionário do computador" = "Look Up in Dictionary";

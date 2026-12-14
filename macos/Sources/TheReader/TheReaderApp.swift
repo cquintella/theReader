@@ -132,6 +132,7 @@ struct TheReaderApp: App {
                 .environment(\.locale, Locale(identifier: appLanguage))
         }
         .defaultSize(width: 520, height: 760)
+        .windowResizability(.contentMinSize)
         .commands {
             CommandGroup(replacing: .appInfo) {
                 Button(localized("Sobre o theReader")) {
@@ -159,7 +160,6 @@ struct TheReaderApp: App {
 
 private struct AboutView: View {
     @Environment(\.dismiss) private var dismiss
-    @State private var isShowingAssociation = false
 
     var body: some View {
         VStack(spacing: 12) {
@@ -170,35 +170,11 @@ private struct AboutView: View {
             Text("\(localized("Autor")): Carlos A. Quintella")
             Link("caq@intelliurb.com", destination: URL(string: "mailto:caq@intelliurb.com")!)
             Link("GitHub", destination: URL(string: "https://github.com/cquintella/theReader")!)
-            Button("Associe arquivos ao tR") { isShowingAssociation = true }
-                .padding(.top, 4)
+            DonationView()
             Button("Fechar") { dismiss() }.keyboardShortcut(.cancelAction)
         }
         .padding(24)
         .frame(width: 400)
-        .sheet(isPresented: $isShowingAssociation) { AssociationHelpView() }
-    }
-}
-
-private struct AssociationHelpView: View {
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Text("Associe arquivos ao tR").font(.headline)
-            Text("No Finder, selecione um arquivo EPUB, pressione ⌘I e escolha theReader em Abrir com. Clique em Alterar Tudo. Repita para MOBI, AZW3 e AZW4.")
-            Text("Para usar o theReader no Calibre, feche o Calibre e execute este comando na pasta do projeto, ajustando o caminho da instalação se necessário:")
-            Text("./macos/configure-calibre.sh /Applications/calibre.app")
-                .font(.system(.body, design: .monospaced)).textSelection(.enabled)
-            Text("O script está disponível no repositório do projeto. O Calibre usará o aplicativo padrão do macOS para esses formatos.")
-            Link("Abrir repositório no GitHub", destination: URL(string: "https://github.com/cquintella/theReader")!)
-            HStack {
-                Spacer()
-                Button("Fechar") { dismiss() }.keyboardShortcut(.cancelAction)
-            }
-        }
-        .padding(24)
-        .frame(width: 520)
     }
 }
 
@@ -376,6 +352,7 @@ private struct WelcomeView: View {
                     }
                     .font(.callout)
                 }
+                DonationView()
             }
             .padding(32)
             Spacer()
@@ -384,5 +361,17 @@ private struct WelcomeView: View {
                 .padding(.bottom, 24)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
+
+private struct DonationView: View {
+    var body: some View {
+        VStack(spacing: 4) {
+            Text("Suporte o projeto").font(.subheadline)
+            Text("PayPal: caquintella@gmail.com").textSelection(.enabled)
+            Text("\(localized("Chave Pix")): caquintella@gmail.com").textSelection(.enabled)
+        }
+        .font(.caption)
+        .foregroundStyle(.secondary)
     }
 }

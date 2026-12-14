@@ -151,9 +151,13 @@ struct ReadingView: View {
     @State private var isPageIndicatorVisible = false
     @State private var hidePageIndicatorTask: Task<Void, Never>?
     @State private var isMenuVisible = false
+    @State private var hideMenuTask: Task<Void, Never>?
+    @State private var isPointerOverMenu = false
+    @State private var isShowingThemes = false
     @AppStorage("readingTheme") private var theme = ReadingTheme.light.rawValue
     @AppStorage("readingFontScale") private var fontScale = 100
     @AppStorage("readingToolbarPinned") private var isToolbarPinned = false
+    @AppStorage("readingPagesPerView") private var pagesPerView = 1
 
     private func showPageIndicator() {
         isPageIndicatorVisible = true
@@ -161,6 +165,18 @@ struct ReadingView: View {
         hidePageIndicatorTask = Task {
             do { try await Task.sleep(for: .seconds(2.5)) } catch { return }
             isPageIndicatorVisible = false
+        }
+    }
+
+    private func updateMenuVisibility(nearTop: Bool) {
+        hideMenuTask?.cancel()
+        if nearTop {
+            isMenuVisible = true
+        } else {
+            hideMenuTask = Task {
+                do { try await Task.sleep(for: .milliseconds(350)) } catch { return }
+                if !isPointerOverMenu && !isShowingThemes { isMenuVisible = false }
+            }
         }
     }
 
@@ -172,9 +188,14 @@ struct ReadingView: View {
                     path: book.sections[currentSection],
                     theme: ReadingTheme(rawValue: theme) ?? .light,
                     fontScale: fontScale,
+                    pagesPerView: pagesPerView,
                     openAtEnd: openSectionAtEnd,
                     markings: markings,
                     pageChanged: { currentPage = $0; sectionPages = $1 },
+                    pointerMoved: { isNearTop in
+                        updateMenuVisibility(nearTop: isNearTop)
+                        showPageIndicator()
+                    },
                     toggleIndex: { isIndexVisible.toggle() },
                     toggleMarkings: {
                         if isIndexVisible && sidebarTab == .bookmarks { isIndexVisible = false }
@@ -188,7 +209,11 @@ struct ReadingView: View {
                 )
                 if isMenuVisible || isToolbarPinned {
                     readingMenu
-                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                        .frame(maxWidth: .infinity, alignment: .top)
+                        .onHover { hovering in
+                            isPointerOverMenu = hovering
+                            updateMenuVisibility(nearTop: hovering)
+                        }
                 }
                 if isIndexVisible {
                     indexPanel
@@ -196,7 +221,13 @@ struct ReadingView: View {
             }
             .overlay(alignment: .bottom) {
                 if isPageIndicatorVisible {
-                    Text("Página \(currentPage) de \(sectionPages) · Seção \(currentSection + 1) de \(book.sections.count)")
+                    Group {
+                        if pagesPerView == 2 && currentPage < sectionPages {
+                            Text("Páginas \(currentPage)–\(min(currentPage + 1, sectionPages)) de \(sectionPages) · Seção \(currentSection + 1) de \(book.sections.count)")
+                        } else {
+                            Text("Página \(currentPage) de \(sectionPages) · Seção \(currentSection + 1) de \(book.sections.count)")
+                        }
+                    }
                         .font(.caption)
                         .padding(.horizontal, 12).padding(.vertical, 7)
                         .background(.regularMaterial, in: Capsule())
@@ -207,9 +238,9 @@ struct ReadingView: View {
             .onContinuousHover { phase in
                 if case .active(let location) = phase {
                     showPageIndicator()
-                    isMenuVisible = location.y < 120
+                    updateMenuVisibility(nearTop: location.y < 120)
                 } else {
-                    isMenuVisible = false
+                    updateMenuVisibility(nearTop: false)
                 }
             }
             .animation(.easeInOut(duration: 0.2), value: isIndexVisible)
@@ -218,6 +249,10 @@ struct ReadingView: View {
             WindowThemeView(theme: ReadingTheme(rawValue: theme) ?? .light)
         }
         .onAppear { markings.configure(bookHash: book.hash, section: book.sections[currentSection]) }
+        .onDisappear { hideMenuTask?.cancel() }
+        .onChange(of: isShowingThemes) { showing in
+            if !showing && !isPointerOverMenu { updateMenuVisibility(nearTop: false) }
+        }
         .onChange(of: currentSection) { index in markings.setSection(book.sections[index]) }
         .onChange(of: sidebarTab) { _ in
             isSelectingMarkings = false
@@ -266,7 +301,7 @@ struct ReadingView: View {
                     .help("Índice").accessibilityLabel("Índice")
                 Button { openSectionAtEnd = false; currentSection = 0; (markings.webView as? ReadingWebView)?.goToStart() } label: { ReaderIcon(kind: .home) }
                     .help("Ir para a capa").accessibilityLabel("Ir para a capa")
-                Button("≪") { (markings.webView as? ReadingWebView)?.movePages(-10) }
+                Button("≪") { (markings.webView as? ReadingWebView)?.movePages(pagesPerView == 2 ? -5 : -10) }
                     .help("Voltar dez páginas").accessibilityLabel("Voltar dez páginas")
                     .disabled(currentSection == 0 && currentPage == 1)
                 Button("‹") { (markings.webView as? ReadingWebView)?.movePage(forward: false) }
@@ -275,10 +310,10 @@ struct ReadingView: View {
                 Spacer()
                 Button("›") { (markings.webView as? ReadingWebView)?.movePage(forward: true) }
                     .help("Próxima página").accessibilityLabel("Próxima página")
-                    .disabled(currentSection + 1 >= book.sections.count && currentPage >= sectionPages)
-                Button("≫") { (markings.webView as? ReadingWebView)?.movePages(10) }
+                    .disabled(currentSection + 1 >= book.sections.count && currentPage + pagesPerView - 1 >= sectionPages)
+                Button("≫") { (markings.webView as? ReadingWebView)?.movePages(pagesPerView == 2 ? 5 : 10) }
                     .help("Avançar dez páginas").accessibilityLabel("Avançar dez páginas")
-                    .disabled(currentSection + 1 >= book.sections.count && currentPage >= sectionPages)
+                    .disabled(currentSection + 1 >= book.sections.count && currentPage + pagesPerView - 1 >= sectionPages)
                 Button("A−") { fontScale = max(70, fontScale - 10) }
                     .disabled(fontScale <= 70)
                     .help("Diminuir fonte")
@@ -287,14 +322,31 @@ struct ReadingView: View {
                     .disabled(fontScale >= 200)
                     .help("Aumentar fonte")
                     .accessibilityLabel("Aumentar fonte")
-                Menu {
-                    ForEach(ReadingTheme.allCases, id: \.rawValue) { item in
-                        Button(LocalizedStringKey(item.label)) { theme = item.rawValue }
-                    }
-                } label: {
-                    ReaderIcon(kind: .palette)
+                HStack(spacing: 0) {
+                    pageCountButton(1, label: "Uma página")
+                    pageCountButton(2, label: "Duas páginas")
                 }
+                .overlay(RoundedRectangle(cornerRadius: 5).stroke(.secondary.opacity(0.4)))
+                Button { isShowingThemes.toggle() } label: {
+                    Image("theme-icon", bundle: .module)
+                        .renderingMode(.template)
+                        .resizable()
+                        .aspectRatio(contentMode: .fit)
+                        .frame(width: 20, height: 20)
+                }
+                .buttonStyle(.plain)
                 .help("Tema").accessibilityLabel("Tema")
+                .popover(isPresented: $isShowingThemes, arrowEdge: .bottom) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        ForEach(ReadingTheme.allCases, id: \.rawValue) { item in
+                            Button(LocalizedStringKey(item.label)) {
+                                theme = item.rawValue
+                                isShowingThemes = false
+                            }
+                        }
+                    }
+                    .padding(12)
+                }
                 Button { NSApp.sendAction(Selector(("showSettingsWindow:")), to: nil, from: nil) } label: {
                     Image(systemName: "gearshape")
                 }
@@ -311,6 +363,18 @@ struct ReadingView: View {
         .padding(10)
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
         .padding(8)
+    }
+
+    private func pageCountButton(_ count: Int, label: LocalizedStringKey) -> some View {
+        Button { pagesPerView = count } label: {
+            Text("\(count)")
+                .frame(width: 25, height: 23)
+                .background(pagesPerView == count ? Color.accentColor.opacity(0.25) : .clear)
+        }
+        .buttonStyle(.plain)
+        .help(Text(label))
+        .accessibilityLabel(Text(label))
+        .accessibilityValue(pagesPerView == count ? Text("Ativada") : Text("Desativada"))
     }
 
     private var visibleMarkings: [Marking] {
@@ -427,7 +491,7 @@ struct ReadingView: View {
 }
 
 private struct ReaderIcon: View {
-    enum Kind { case index, home, palette }
+    enum Kind { case index, home }
     let kind: Kind
 
     var body: some View {
@@ -449,11 +513,6 @@ private struct ReaderIcon: View {
                 path.addLine(to: CGPoint(x: 6 * x, y: 20 * y))
                 path.addLine(to: CGPoint(x: 18 * x, y: 20 * y))
                 path.addLine(to: CGPoint(x: 18 * x, y: 9 * y))
-            case .palette:
-                path.addEllipse(in: CGRect(x: 3 * x, y: 3 * y, width: 18 * x, height: 18 * y))
-                for point in [(8.0, 8.0), (15.0, 7.0), (18.0, 13.0), (9.0, 16.0)] {
-                    path.addEllipse(in: CGRect(x: point.0 * x, y: point.1 * y, width: 2 * x, height: 2 * y))
-                }
             }
             context.stroke(path, with: .foreground, style: StrokeStyle(lineWidth: 1.6, lineCap: .round, lineJoin: .round))
         }
@@ -568,7 +627,7 @@ private final class WindowThemeAdapter: NSView {
 
     private func applyTheme() {
         guard let window else { return }
-        window.styleMask.insert(.fullSizeContentView)
+        window.styleMask.insert([.fullSizeContentView, .resizable])
         window.titlebarAppearsTransparent = true
         window.backgroundColor = theme.windowColor
         window.appearance = NSAppearance(named: theme.appearance)
@@ -580,9 +639,11 @@ private struct BookDocument: NSViewRepresentable {
     let path: String
     let theme: ReadingTheme
     let fontScale: Int
+    let pagesPerView: Int
     let openAtEnd: Bool
     @ObservedObject var markings: MarkingController
     let pageChanged: (Int, Int) -> Void
+    let pointerMoved: (Bool) -> Void
     let toggleIndex: () -> Void
     let toggleMarkings: () -> Void
     let addNote: () -> Void
@@ -610,8 +671,10 @@ private struct BookDocument: NSViewRepresentable {
         view.hasPreviousSection = hasPreviousSection
         view.hasNextSection = hasNextSection
         view.pageChanged = pageChanged
+        view.pointerMoved = pointerMoved
         view.theme = theme
         view.fontScale = min(200, max(70, fontScale))
+        view.pagesPerView = pagesPerView == 2 ? 2 : 1
         let file = root.appendingPathComponent(path)
         if view.url != file {
             view.scrollToEndOnLoad = openAtEnd
@@ -630,6 +693,7 @@ private final class ReadingWebView: WKWebView, WKNavigationDelegate {
     var hasNextSection = false
     private var pendingPages = 0
     var pageChanged: ((Int, Int) -> Void)?
+    var pointerMoved: ((Bool) -> Void)?
     var scrollToEndOnLoad = false
     weak var markings: MarkingController?
     var theme: ReadingTheme = .light {
@@ -638,9 +702,37 @@ private final class ReadingWebView: WKWebView, WKNavigationDelegate {
     var fontScale = 100 {
         didSet { if fontScale != oldValue { applyFontScale() } }
     }
+    var pagesPerView = 1 {
+        didSet {
+            if pagesPerView != oldValue { applyTheme { self.updatePageInfo() } }
+        }
+    }
     private var keyMonitor: Any?
     private var contextText = ""
     private var contextPoint = NSPoint.zero
+    private var pointerTrackingArea: NSTrackingArea?
+
+    override func updateTrackingAreas() {
+        if let pointerTrackingArea { removeTrackingArea(pointerTrackingArea) }
+        let area = NSTrackingArea(rect: .zero, options: [.mouseMoved, .activeInKeyWindow, .inVisibleRect], owner: self, userInfo: nil)
+        addTrackingArea(area)
+        pointerTrackingArea = area
+        super.updateTrackingAreas()
+    }
+
+    override func mouseMoved(with event: NSEvent) {
+        let point = convert(event.locationInWindow, from: nil)
+        let distanceFromTop = isFlipped ? point.y : bounds.height - point.y
+        pointerMoved?(distanceFromTop < 120)
+        super.mouseMoved(with: event)
+    }
+
+    override func mouseDown(with event: NSEvent) {
+        let point = convert(event.locationInWindow, from: nil)
+        let distanceFromTop = isFlipped ? point.y : bounds.height - point.y
+        if distanceFromTop < 120 { pointerMoved?(true) }
+        super.mouseDown(with: event)
+    }
 
     override func rightMouseDown(with event: NSEvent) {
         let point = convert(event.locationInWindow, from: nil)
@@ -754,9 +846,11 @@ private final class ReadingWebView: WKWebView, WKNavigationDelegate {
             guard let self else { return }
             if self.scrollToEndOnLoad {
                 self.scrollToEndOnLoad = false
-                self.evaluateJavaScript("window.scrollTo(document.documentElement.scrollWidth, 0)") { _, _ in
-                    self.updatePageInfo()
-                    self.resumePageJump()
+                self.updatePageInfo {
+                    self.evaluateJavaScript("window.scrollTo(document.documentElement.scrollWidth, 0)") { _, _ in
+                        self.updatePageInfo()
+                        self.resumePageJump()
+                    }
                 }
             } else {
                 self.updatePageInfo()
@@ -769,7 +863,7 @@ private final class ReadingWebView: WKWebView, WKNavigationDelegate {
         let colors = theme.colors
         let css = """
         html { height: 100%; overflow: hidden; }
-        body { box-sizing: border-box !important; height: 100vh !important; width: 100vw !important; margin: 0 !important; padding: 2rem !important; column-width: calc(100vw - 4rem) !important; column-gap: 4rem !important; column-fill: auto !important; }
+        body { box-sizing: border-box !important; height: 100vh !important; width: 100vw !important; margin: 0 !important; padding: 2rem !important; column-width: \(pagesPerView == 2 ? "calc((100vw - 8rem) / 2)" : "calc(100vw - 4rem)") !important; column-gap: 4rem !important; column-fill: auto !important; }
         html, body { background: \(colors.background) !important; color: \(colors.foreground) !important; }
         body :is(p, div, span, h1, h2, h3, h4, h5, h6, li, blockquote, td, th, pre, code) { color: \(colors.foreground) !important; background-color: transparent !important; }
         img { max-width: 100% !important; max-height: calc(100vh - 4rem) !important; width: auto !important; height: auto !important; object-fit: contain !important; }
@@ -777,9 +871,24 @@ private final class ReadingWebView: WKWebView, WKNavigationDelegate {
         """
         let script = """
         (() => {
+          let anchor = null;
+          if (document.body) {
+            const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+            let node;
+            while ((node = walker.nextNode())) {
+              if (!node.textContent.trim()) continue;
+              const range = document.createRange(); range.selectNodeContents(node);
+              if (Array.from(range.getClientRects()).some(rect => rect.right > 0 && rect.left < window.innerWidth && rect.bottom > 0 && rect.top < window.innerHeight)) { anchor = node; break; }
+            }
+          }
           let style = document.getElementById('thereader-theme');
           if (!style) { style = document.createElement('style'); style.id = 'thereader-theme'; document.head.appendChild(style); }
           style.textContent = `\(css)`;
+          if (anchor && !\(scrollToEndOnLoad ? "true" : "false")) {
+            const range = document.createRange(); range.selectNodeContents(anchor);
+            const rect = range.getBoundingClientRect();
+            window.scrollTo(Math.max(0, Math.floor((rect.left + window.scrollX) / window.innerWidth) * window.innerWidth), 0);
+          }
         })()
         """
         evaluateJavaScript(script) { _, _ in completion?() }
@@ -852,11 +961,28 @@ private final class ReadingWebView: WKWebView, WKNavigationDelegate {
         if remaining != 0 { movePages(remaining) }
     }
 
-    private func updatePageInfo() {
-        let script = "[Math.floor((window.scrollX + 1) / window.innerWidth) + 1, Math.max(1, Math.ceil((document.documentElement.scrollWidth - 1) / window.innerWidth))]"
+    private func updatePageInfo(completion: (() -> Void)? = nil) {
+        let script = """
+        (() => {
+          if (window.__thereaderPageEdge) window.__thereaderPageEdge.remove();
+          const width = Math.max(1, window.innerWidth), visible = \(pagesPerView);
+          const total = Math.max(1, Math.ceil((document.documentElement.scrollWidth - 1) / (width / visible)));
+          const paddedWidth = Math.ceil(total / visible) * width;
+          if (paddedWidth > document.documentElement.scrollWidth) {
+            const edge = document.createElement('div');
+            edge.style.cssText = `position:absolute;left:${paddedWidth - 1}px;top:0;width:1px;height:1px;visibility:hidden;pointer-events:none`;
+            document.documentElement.appendChild(edge);
+            window.__thereaderPageEdge = edge;
+          } else { window.__thereaderPageEdge = null; }
+          const first = Math.min(total, Math.floor((window.scrollX + 1) / width) * visible + 1);
+          return [first, total];
+        })()
+        """
         evaluateJavaScript(script) { [weak self] result, _ in
-            guard let values = result as? [Int], values.count == 2 else { return }
-            self?.pageChanged?(values[0], values[1])
+            if let values = result as? [Int], values.count == 2 {
+                self?.pageChanged?(values[0], values[1])
+            }
+            completion?()
         }
     }
 }

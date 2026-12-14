@@ -3,6 +3,9 @@
 **/target/
 **/.build/
 
+# Local test book
+/Building Knowledge Graphs - Jesus Barrasa.epub
+
 # macOS metadata
 .DS_Store
 .AppleDouble

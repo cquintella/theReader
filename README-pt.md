@@ -19,25 +19,25 @@ Para o `.zip`, descompacte-o primeiro e siga o mesmo procedimento ao abrir o apl
 
 ### Verificar o download
 
-No Terminal, calcule o hash SHA-256 do arquivo baixado. Para o instalador **0.3.2** na pasta Downloads:
+No Terminal, calcule o hash SHA-256 do arquivo baixado. Para o instalador **0.3.3** na pasta Downloads:
 
 ```sh
-shasum -a 256 ~/Downloads/TheReader-0.3.2-macOS-arm64.pkg
+shasum -a 256 ~/Downloads/TheReader-0.3.3-macOS-arm64.pkg
 ```
 
 O resultado deve ser:
 
 ```text
-a53d6ab55fd843adfb57d6e917b94ab68d56003f9340723bb8940acfea2ca7ac
+f37197aa5f658ed2ce566fb23739f19e76025d964e70664dc6ac62fe8491b61b
 ```
 
-Para o `.zip` 0.3.2, execute `shasum -a 256 ~/Downloads/TheReader-0.3.2-macOS-arm64.zip`. O hash esperado é:
+Para o `.zip` 0.3.3, execute `shasum -a 256 ~/Downloads/TheReader-0.3.3-macOS-arm64.zip`. O hash esperado é:
 
 ```text
-82afaab41aa8843def83c27ffafa6d11f2a78bce57d0999429d7a63c92f5c47e
+c55f72ec920a2c489771626e97b9f6f6e0ebe139c2c3d21b972517371ccd80c1
 ```
 
-Se os hashes forem diferentes, não abra o arquivo. Baixe-o novamente. Estes valores são exclusivos da versão 0.3.2; para outras versões, use o arquivo de hashes da release correspondente. A igualdade confirma a correspondência com o valor publicado, mas não comprova a autenticidade nem substitui assinatura digital ou notarização da Apple.
+Se os hashes forem diferentes, não abra o arquivo. Baixe-o novamente. Estes valores são exclusivos da versão 0.3.3; para outras versões, use o arquivo de hashes da release correspondente. A igualdade confirma a correspondência com o valor publicado, mas não comprova a autenticidade nem substitui assinatura digital ou notarização da Apple.
 
 ## Usar o theReader
 

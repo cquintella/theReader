@@ -21,25 +21,25 @@ For the `.zip`, extract it first and apply the same procedure when opening the a
 
 ### Verify the download
 
-In Terminal, calculate the SHA-256 hash of the downloaded file. For the published **0.3.2** installer in Downloads:
+In Terminal, calculate the SHA-256 hash of the downloaded file. For the published **0.3.3** installer in Downloads:
 
 ```sh
-shasum -a 256 ~/Downloads/TheReader-0.3.2-macOS-arm64.pkg
+shasum -a 256 ~/Downloads/TheReader-0.3.3-macOS-arm64.pkg
 ```
 
 The resulting hash must match:
 
 ```text
-a53d6ab55fd843adfb57d6e917b94ab68d56003f9340723bb8940acfea2ca7ac
+f37197aa5f658ed2ce566fb23739f19e76025d964e70664dc6ac62fe8491b61b
 ```
 
-For the 0.3.2 `.zip`, run `shasum -a 256 ~/Downloads/TheReader-0.3.2-macOS-arm64.zip`. Its expected hash is:
+For the 0.3.3 `.zip`, run `shasum -a 256 ~/Downloads/TheReader-0.3.3-macOS-arm64.zip`. Its expected hash is:
 
 ```text
-82afaab41aa8843def83c27ffafa6d11f2a78bce57d0999429d7a63c92f5c47e
+c55f72ec920a2c489771626e97b9f6f6e0ebe139c2c3d21b972517371ccd80c1
 ```
 
-If the hashes differ, do not open the file. Download it again. These values apply only to 0.3.2; use the checksum file in the relevant release for other versions. A matching checksum confirms consistency with the published value, but does not establish authenticity or replace a digital signature or Apple notarization.
+If the hashes differ, do not open the file. Download it again. These values apply only to 0.3.3; use the checksum file in the relevant release for other versions. A matching checksum confirms consistency with the published value, but does not establish authenticity or replace a digital signature or Apple notarization.
 
 ## Using theReader
 
