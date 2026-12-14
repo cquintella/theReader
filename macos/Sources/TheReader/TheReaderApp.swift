@@ -20,6 +20,8 @@ struct TheReaderApp: App {
     @State private var isShowingHelp = false
     @State private var isShowingAbout = false
     @State private var isShowingRegistration = false
+    @State private var availableUpdate: AvailableUpdate?
+    @State private var hasCheckedForUpdate = false
     @State private var importError: String?
     @AppStorage("appLanguage") private var appLanguage = "pt-BR"
 
@@ -64,13 +66,20 @@ struct TheReaderApp: App {
                 } else if isShowingSplash && !isLoading {
                     SplashView()
                 } else {
-                    WelcomeView(openBook: { isShowingImporter = true }, openHelp: { isShowingHelp = true })
+                    WelcomeView(openBook: { isShowingImporter = true }, openHelp: { isShowingHelp = true }, update: availableUpdate)
                 }
             }
                 .overlay { if isLoading { ProgressView("Abrindo livro…").padding().background(.regularMaterial) } }
                 .task {
                     try? await Task.sleep(for: .seconds(1.5))
                     isShowingSplash = false
+                }
+                .task {
+                    guard !hasCheckedForUpdate else { return }
+                    hasCheckedForUpdate = true
+                    if let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String {
+                        availableUpdate = try? await UpdateChecker.latest(currentVersion: version)
+                    }
                 }
                 .frame(minWidth: 420, minHeight: 560)
                 .onDrop(of: [.fileURL], isTargeted: nil) { providers in
@@ -156,7 +165,7 @@ private struct AboutView: View {
         VStack(spacing: 12) {
             Image(nsImage: NSApp.applicationIconImage).resizable().scaledToFit().frame(width: 80, height: 80)
             Text("theReader").font(.title)
-            Text("\(localized("Versão")) \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.3.1")")
+            Text("\(localized("Versão")) \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.3.2")")
                 .foregroundStyle(.secondary)
             Text("\(localized("Autor")): Carlos A. Quintella")
             Link("caq@intelliurb.com", destination: URL(string: "mailto:caq@intelliurb.com")!)
@@ -340,6 +349,7 @@ private final class SplashWindowStyleView: NSView {
 private struct WelcomeView: View {
     let openBook: () -> Void
     let openHelp: () -> Void
+    let update: AvailableUpdate?
 
     var body: some View {
         VStack(spacing: 0) {
@@ -348,12 +358,24 @@ private struct WelcomeView: View {
                 Text("theReader")
                     .font(.system(size: 38, weight: .regular, design: .serif))
                     .accessibilityAddTraits(.isHeader)
+                Text(verbatim: "An Intelliurb App designed by Carlos A. Quintella")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
                 Text("Seu espaço de leitura.")
                     .font(.title3)
                     .foregroundStyle(.secondary)
                 Button("Abrir livro…", action: openBook)
                     .controlSize(.large)
                     .padding(.top, 8)
+                if let update {
+                    Link(destination: update.releaseURL) {
+                        HStack(spacing: 4) {
+                            Text("Nova versão disponível:")
+                            Text(verbatim: update.version)
+                        }
+                    }
+                    .font(.callout)
+                }
             }
             .padding(32)
             Spacer()
