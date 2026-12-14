@@ -22,6 +22,38 @@ The project is licensed under the [Mozilla Public License 2.0](LICENSE).
 
 The app has not been approved by Apple and will not be submitted to Apple for approval. Distributed versions are not notarized, and macOS may display warnings when opening them.
 
+## Install a published release
+
+Download the installer (`.pkg`) for Apple Silicon from the [releases page](https://github.com/cquintella/theReader/releases). A `.zip` containing the app is also available.
+
+### Verify the download
+
+In Terminal, calculate the SHA-256 hash of the downloaded file. For the 0.3.1 installer in Downloads:
+
+```sh
+shasum -a 256 ~/Downloads/TheReader-0.3.1-macOS-arm64.pkg
+```
+
+The hash for the published 0.3.1 installer must be:
+
+```text
+c64bacba2978deea080d940d12101002d5efe4bd20974bc573e3ebad2fef9022
+```
+
+For the 0.3.1 `.zip`, run `shasum -a 256 ~/Downloads/TheReader-0.3.1-macOS-arm64.zip` and compare the result with:
+
+```text
+7432905c2627ba5432d3d507ce8c2872fd8ce093532fd3a53ccda72c088c5bc0
+```
+
+If the hashes do not match, do not open the file; download it again. These hashes apply only to version 0.3.1. For other versions, use the checksum file provided with that release; the [0.3.1 checksum file](https://github.com/cquintella/theReader/releases/download/v0.3.1/SHA256SUMS-0.3.1.txt) lists both downloads. A matching hash verifies consistency with the published checksum; it does not replace an authenticated digital signature or Apple's notarization.
+
+### Open the installer
+
+The installer is not signed with an Apple Developer ID or notarized. After verifying the download, open the `.pkg` in Finder. If macOS blocks it, open **System Settings → Privacy & Security**, scroll to the security section, and choose **Open Anyway**. Confirm the prompt and complete the installation. The installed app may require the same steps when opened for the first time. For the `.zip`, extract it and follow the same process when opening the app.
+
+These steps create an exception for the selected software. See [Apple's instructions for opening apps safely](https://support.apple.com/en-us/102445). A checksum match does not prove that software is safe.
+
 ---
 
 ## Building from scratches
@@ -45,7 +77,7 @@ To generate a macOS installer that installs the app in `/Applications`:
 
 ```sh
 ./macos/build-installer.sh
-open macos/.build/TheReader-0.3.0-macOS-arm64.pkg
+open macos/.build/TheReader-0.3.1-macOS-arm64.pkg
 ```
 
 The installer is not signed or notarized by Apple.

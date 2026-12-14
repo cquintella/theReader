@@ -14,7 +14,7 @@ installation in /Applications/calibre.app.
 
 Example:
   ./macos/build-installer.sh
-  open macos/.build/TheReader-0.3.0-macOS-arm64.pkg
+  open macos/.build/TheReader-0.3.1-macOS-arm64.pkg
 
 Requires Rust, Swift, Xcode command-line tools and pkgbuild. The optional
 --disable-swiftpm-sandbox flag is forwarded to build-app.sh for environments

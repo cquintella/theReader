@@ -19,6 +19,7 @@ struct TheReaderApp: App {
     @State private var isShowingSplash = true
     @State private var isShowingHelp = false
     @State private var isShowingAbout = false
+    @State private var isShowingRegistration = false
     @State private var importError: String?
     @AppStorage("appLanguage") private var appLanguage = "pt-BR"
 
@@ -115,6 +116,10 @@ struct TheReaderApp: App {
                     AboutView()
                         .environment(\.locale, Locale(identifier: appLanguage))
                 }
+                .sheet(isPresented: $isShowingRegistration) {
+                    RegistrationView()
+                        .environment(\.locale, Locale(identifier: appLanguage))
+                }
                 .environment(\.locale, Locale(identifier: appLanguage))
         }
         .defaultSize(width: 520, height: 760)
@@ -127,6 +132,9 @@ struct TheReaderApp: App {
             CommandGroup(replacing: .newItem) {
                 Button(localized("Abrir livro…")) { isShowingImporter = true }
                     .keyboardShortcut("o")
+            }
+            CommandGroup(after: .appInfo) {
+                Button(localized("Registrar…")) { isShowingRegistration = true }
             }
             CommandGroup(replacing: .help) {
                 Button(localized("Ajuda do theReader")) { isShowingHelp = true }
@@ -148,7 +156,7 @@ private struct AboutView: View {
         VStack(spacing: 12) {
             Image(nsImage: NSApp.applicationIconImage).resizable().scaledToFit().frame(width: 80, height: 80)
             Text("theReader").font(.title)
-            Text("\(localized("Versão")) \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.3.0")")
+            Text("\(localized("Versão")) \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.3.1")")
                 .foregroundStyle(.secondary)
             Text("\(localized("Autor")): Carlos A. Quintella")
             Link("caq@intelliurb.com", destination: URL(string: "mailto:caq@intelliurb.com")!)
@@ -187,6 +195,9 @@ private struct AssociationHelpView: View {
 
 private struct PreferencesView: View {
     @AppStorage("appLanguage") private var appLanguage = "pt-BR"
+    @AppStorage("readingTheme") private var theme = ReadingTheme.light.rawValue
+    @State private var isShowingRegistration = false
+    @State private var isShowingKeyboard = false
 
     var body: some View {
         Form {
@@ -194,13 +205,33 @@ private struct PreferencesView: View {
                 Text("Português (Brasil)").tag("pt-BR")
                 Text("English").tag("en")
             }
+            Picker("Tema", selection: $theme) {
+                ForEach(ReadingTheme.allCases, id: \.rawValue) { item in
+                    Text(LocalizedStringKey(item.label)).tag(item.rawValue)
+                }
+            }
+            Button("Configurar teclas…") { isShowingKeyboard = true }
+            Button("Registrar…") { isShowingRegistration = true }
         }
         .padding(24)
         .frame(width: 360)
+        .sheet(isPresented: $isShowingRegistration) { RegistrationView() }
+        .sheet(isPresented: $isShowingKeyboard) {
+            VStack {
+                KeyboardPreferencesView()
+                Button("Fechar") { isShowingKeyboard = false }
+                    .keyboardShortcut(.cancelAction)
+                    .padding(.bottom)
+            }
+        }
     }
 }
 
 private final class ApplicationDelegate: NSObject, NSApplicationDelegate {
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
+        true
+    }
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         let project = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()

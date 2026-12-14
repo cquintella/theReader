@@ -508,7 +508,7 @@ private struct MarkdownPreview: View {
     }
 }
 
-private enum ReadingTheme: String, CaseIterable {
+enum ReadingTheme: String, CaseIterable {
     case light, dark, sepia, console
 
     var label: String {
@@ -792,31 +792,22 @@ private final class ReadingWebView: WKWebView, WKNavigationDelegate {
         keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
             guard let self, event.window === self.window else { return event }
             if event.window?.firstResponder is NSTextView { return event }
-            let modifiers = event.modifierFlags.intersection([.command, .control, .option, .shift])
-            if modifiers == [.command, .shift] {
-                switch event.charactersIgnoringModifiers?.lowercased() {
-                case "b": self.createBookmark()
-                case "h": self.createHighlight()
-                case "n": self.createNote()
-                case "m": self.toggleMarkings?()
-                default: return event
-                }
-                return nil
-            }
-            guard modifiers.isEmpty else { return event }
-            switch event.keyCode {
-            case 48:
+            guard let action = ReadingShortcuts.action(for: event) else { return event }
+            switch action {
+            case .contents:
                 self.toggleIndex?()
-            case 123:
+            case .previousPage:
                 self.movePage(forward: false)
-            case 124:
+            case .nextPage:
                 self.movePage(forward: true)
-            case 126:
+            case .sectionStart:
                 self.evaluateJavaScript("window.scrollTo(0, 0)") { _, _ in self.updatePageInfo() }
-            case 125:
+            case .sectionEnd:
                 self.evaluateJavaScript("window.scrollTo(document.documentElement.scrollWidth, 0)") { _, _ in self.updatePageInfo() }
-            default:
-                return event
+            case .bookmark: self.createBookmark()
+            case .highlight: self.createHighlight()
+            case .note: self.createNote()
+            case .markings: self.toggleMarkings?()
             }
             return nil
         }
