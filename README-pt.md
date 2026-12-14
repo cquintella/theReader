@@ -2,97 +2,66 @@
 
 # theReader
 
-[Baixar o theReader para macOS (Apple Silicon)](https://github.com/cquintella/theReader/releases/latest) · [English](README.md)
+[English](README.md) · [Baixar para macOS](https://github.com/cquintella/theReader/releases/latest) · [Site](https://www.intelliurb.com/theReader)
 
-[Manual de identidade visual](docs/identidade-visual.md)
+O theReader é um leitor de ebooks open source, com núcleo em Rust e interface nativa para macOS. A versão atual abre EPUB e usa o Calibre para converter MOBI, AZW3 e AZW4. Ela oferece temas de leitura, marcadores, destaques, anotações e atalhos de teclado. Livros com DRM não são suportados; a conversão de AZW4 pode alterar a diagramação e ainda precisa ser validada com livros reais.
 
-Leitor de ebooks open source, leve e personalizável, com núcleo em Rust e primeira interface nativa para macOS.
+## Baixar e instalar no macOS
 
-O projeto está em desenvolvimento. A janela SwiftUI possui abertura inicial de EPUB e de MOBI, AZW3 e AZW4 convertidos pelo Calibre, com leitura por seções. Arquivos com DRM não são suportados. AZW4 é convertido para EPUB e pode perder a diagramação original; a leitura desse formato ainda precisa ser validada com livros reais. O escopo completo de navegação e a interface de leitura ainda estão em implementação.
+A release publicada é para **Apple Silicon**. O aplicativo e o instalador não são assinados com Apple Developer ID nem notarizados. O aplicativo não foi aprovado pela Apple e não será submetido à aprovação da Apple.
 
-- [Especificação de requisitos e Modelo V](docs/especificacao.md)
-- [Análise e decisões pendentes](docs/analise.md)
-- [Proposta de escopo da primeira versão](docs/escopo-primeira-versao.md)
-- [Análise de âncoras e marcações](docs/ancoras-e-marcacoes.md)
-- [Roadmap](docs/roadmap.md)
+1. Abra a [release mais recente](https://github.com/cquintella/theReader/releases/latest) e baixe o instalador `.pkg`. Também estão disponíveis um `.zip` com o aplicativo e um arquivo de hashes.
+2. Verifique o arquivo conforme as instruções abaixo, antes de abri-lo.
+3. Abra o `.pkg` no Finder. Se o macOS bloqueá-lo, abra **Ajustes do Sistema → Privacidade e Segurança**, role até a seção de segurança e clique em **Abrir Mesmo Assim**. Confirme o aviso e conclua a instalação.
+4. Abra o theReader em Aplicativos. Se o macOS bloquear a primeira abertura do aplicativo, repita o procedimento em **Privacidade e Segurança → Abrir Mesmo Assim** para ele.
 
-O desenvolvimento segue Waterfall com Modelo V, com requisitos rastreáveis e verificações vinculadas a cada fase. A leitura básica deverá funcionar offline. A especificação reúne as funcionalidades solicitadas, mas sua presença no documento não significa que já estejam incluídas na primeira versão.
-
-O projeto é licenciado sob a [Mozilla Public License 2.0](LICENSE).
-
-O aplicativo não foi aprovado pela Apple e não será submetido à aprovação da Apple. As versões distribuídas não são notarizadas, e o macOS pode apresentar avisos ao abri-las.
-
-## Instalar uma versão publicada
-
-Baixe o instalador (`.pkg`) para Apple Silicon na [página de releases](https://github.com/cquintella/theReader/releases). Também está disponível um `.zip` com o aplicativo.
+Para o `.zip`, descompacte-o primeiro e siga o mesmo procedimento ao abrir o aplicativo. Essas etapas criam uma exceção para o software escolhido; não é necessário desativar o Gatekeeper para todo o sistema. Consulte as [instruções da Apple](https://support.apple.com/pt-br/102445).
 
 ### Verificar o download
 
-No Terminal, calcule o hash SHA-256 do arquivo baixado. Para o instalador 0.3.1 na pasta Downloads:
+No Terminal, calcule o hash SHA-256 do arquivo baixado. Para o instalador **0.3.1** na pasta Downloads:
 
 ```sh
 shasum -a 256 ~/Downloads/TheReader-0.3.1-macOS-arm64.pkg
 ```
 
-O hash do instalador 0.3.1 publicado deve ser:
+O resultado deve ser:
 
 ```text
 c64bacba2978deea080d940d12101002d5efe4bd20974bc573e3ebad2fef9022
 ```
 
-Para o `.zip` 0.3.1, execute `shasum -a 256 ~/Downloads/TheReader-0.3.1-macOS-arm64.zip` e compare o resultado com:
+Para o `.zip` 0.3.1, execute `shasum -a 256 ~/Downloads/TheReader-0.3.1-macOS-arm64.zip`. O hash esperado é:
 
 ```text
 7432905c2627ba5432d3d507ce8c2872fd8ce093532fd3a53ccda72c088c5bc0
 ```
 
-Se os hashes forem diferentes, não abra o arquivo; baixe-o novamente. Estes valores são exclusivos da versão 0.3.1. Para outras versões, use o arquivo de hashes da release correspondente; o [arquivo de hashes da 0.3.1](https://github.com/cquintella/theReader/releases/download/v0.3.1/SHA256SUMS-0.3.1.txt) lista os dois downloads. A igualdade confirma a correspondência com o hash publicado, mas não substitui uma assinatura digital autenticada nem a notarização da Apple.
+Se os hashes forem diferentes, não abra o arquivo. Baixe-o novamente. Estes valores são exclusivos da versão 0.3.1; para outras versões, use o arquivo de hashes da release correspondente. A igualdade confirma a correspondência com o valor publicado, mas não comprova a autenticidade nem substitui assinatura digital ou notarização da Apple.
 
-### Abrir o instalador
+## Usar o theReader
 
-O instalador não é assinado com um Apple Developer ID nem notarizado. Após verificar o download, abra o `.pkg` no Finder. Se o macOS bloqueá-lo, abra **Ajustes do Sistema → Privacidade e Segurança**, role até a seção de segurança e escolha **Abrir Mesmo Assim**. Confirme o aviso e conclua a instalação. Na primeira abertura, o aplicativo instalado pode exigir o mesmo procedimento. Para o `.zip`, descompacte-o e siga o mesmo processo ao abrir o aplicativo.
+Abra um livro por **Arquivo → Abrir livro**, `Command + O`, ou arrastando um EPUB, MOBI, AZW3 ou AZW4 para a janela ou para o ícone no Dock. Para MOBI, AZW3 e AZW4, é necessário ter o Calibre instalado em `/Applications/calibre.app`. O menu **Ajuda** contém o manual em português e inglês.
 
-Essas etapas criam uma exceção para o software selecionado. Consulte as [instruções da Apple para abrir aplicativos com segurança](https://support.apple.com/pt-br/102445). A correspondência do hash não comprova que o software seja seguro.
+Para usar o theReader no lugar do leitor interno do Calibre:
 
-Para compilar e executar a janela inicial com Xcode e Swift instalados:
+1. No Finder, selecione um arquivo do formato desejado, pressione `Command + I`, escolha theReader em **Abrir com** e clique em **Alterar Tudo**. Repita para cada formato.
+2. Feche o Calibre e execute `./macos/configure-calibre.sh /Applications/calibre.app` no diretório do projeto. O script desativa o visualizador interno do Calibre para EPUB, MOBI, AZW3 e AZW4. Como alternativa, altere os formatos em **Preferências → Interface → Comportamento** do Calibre.
+3. Abra um livro pelo Calibre. Use `./macos/configure-calibre.sh --help` para ver detalhes e como desfazer a mudança.
 
-```sh
-cargo build --manifest-path core/Cargo.toml
-cd macos
-swift run TheReader
-```
+O Calibre passa esses formatos ao aplicativo padrão do macOS. Consulte o [manual do Calibre](https://manual.calibre-ebook.com/en/gui.html#view) e as [instruções da Apple para trocar o aplicativo padrão](https://support.apple.com/guide/mac-help/mh35597/mac).
 
-Para criar o pacote de desenvolvimento reconhecido pelo Finder e pelo Dock:
+## Projeto
+
+O aplicativo está em desenvolvimento. Uma interface desktop para Windows está sendo estudada separadamente e não faz parte da release macOS publicada. Uma versão Pro com integração avançada de IA está planejada; o registro para testes beta ainda não está disponível.
+
+O projeto usa a [Mozilla Public License 2.0](LICENSE). Consulte a [especificação](docs/especificacao.md), o [roadmap](docs/roadmap.md) e o [manual de identidade visual](docs/identidade-visual.md).
+
+Para compilar o aplicativo macOS a partir do código-fonte, com Rust, Xcode e Swift instalados:
 
 ```sh
 ./macos/build-app.sh
 open macos/.build/TheReader.app
 ```
 
-Para gerar um instalador macOS que instala o aplicativo em `/Applications`:
-
-```sh
-./macos/build-installer.sh
-open macos/.build/TheReader-0.3.1-macOS-arm64.pkg
-```
-
-O instalador não é assinado nem notarizado pela Apple.
-
-### Usar o theReader com o Calibre
-
-1. Instale o theReader em Aplicativos e mantenha o Calibre instalado para abrir livros MOBI, AZW3 e AZW4.
-2. No Finder, selecione um arquivo EPUB e pressione `Command + I`. Em **Abrir com**, escolha theReader e clique em **Alterar Tudo**. Repita com MOBI, AZW3 e AZW4 conforme desejar.
-3. Feche o Calibre e execute o script abaixo, informando o caminho da instalação. Ele desativa o visualizador interno para EPUB, MOBI, AZW3 e AZW4, mantendo os demais formatos. Alternativamente, faça isso em **Preferências → Interface → Comportamento** no Calibre.
-
-   ```sh
-   ./macos/configure-calibre.sh /Applications/calibre.app
-   ```
-
-   Use `./macos/configure-calibre.sh --help` para ver outras instruções. Para desfazer a mudança, marque os formatos desejados novamente nas preferências do Calibre.
-4. Abra um livro pelo Calibre. Para escolher um formato específico de um livro, clique com o botão secundário em **Visualizar**.
-
-O Calibre passa ao macOS a abertura dos formatos que não usam o leitor interno. Consulte o [manual do Calibre](https://manual.calibre-ebook.com/en/gui.html#view) e as [instruções da Apple para alterar o aplicativo padrão](https://support.apple.com/guide/mac-help/mh35597/mac).
-
-Para abrir arquivos pelo ícone do Dock, execute o pacote `.app`. Ao iniciar com `swift run`, o aplicativo encaminha a execução para esse pacote se ele já tiver sido construído. Reconstrua o pacote após alterações no código. A conversão de MOBI, AZW3 e AZW4 usa o Calibre instalado em `/Applications/calibre.app`. O pacote é destinado ao desenvolvimento e ainda não está preparado para distribuição.
-
-O alvo de produto é qualquer geração de Apple Silicon e a versão mais recente do macOS. O macOS 13 declarado no pacote é provisório e ainda não aplica essa política de suporte; os requisitos de hardware e sistema ainda precisam ser verificados na distribuição.
+Para gerar o instalador local, execute `./macos/build-installer.sh`. O aplicativo e o instalador de desenvolvimento não são notarizados.

@@ -2,99 +2,68 @@
 
 # theReader
 
-[versão Português (Brasil)](README-pt.md)
+[Português (Brasil)](README-pt.md) · [Download for macOS](https://github.com/cquintella/theReader/releases/latest) · [Website](https://www.intelliurb.com/theReader)
 
 Have you ever felt that most ebook readers are clumsy and unattractive, lack features to help you find information, and make reading dense material a burden? That’s why I developed this product: to help me read without interruption.
 
-[Download theReader for macOS (Apple Silicon)](https://github.com/cquintella/theReader/releases/latest)
+theReader is an open-source ebook reader with a Rust core and a native macOS interface. The current release supports EPUB and can open MOBI, AZW3, and AZW4 through Calibre conversion. Reading themes, bookmarks, highlights, notes, and keyboard shortcuts are available. DRM-protected books are not supported; AZW4 conversion may change the original layout and still needs validation with real books.
 
-A lightweight, customizable open-source ebook reader developed in Rust and Swift, what means it has a native macOS interface.
+## Download and install on macOS
 
-## The Project
+The published release is for **Apple Silicon**. The app and installer are not signed with an Apple Developer ID or notarized. Apple has not approved the app, and it will not be submitted for Apple approval.
 
-The project is under development. The SwiftUI app can initially open EPUB files and MOBI, AZW3 with reading organized by section. DRM-protected files are not supported nad won't will.
+1. Open the [latest release](https://github.com/cquintella/theReader/releases/latest) and download the `.pkg` installer. A `.zip` containing the app and a checksum file are also available.
+2. Verify the file as described below before opening it.
+3. Open the `.pkg` in Finder. If macOS blocks it, open **System Settings → Privacy & Security**, scroll to the security section, and click **Open Anyway**. Confirm the prompt, then complete the installation.
+4. Open theReader from Applications. If macOS blocks the app on its first launch, repeat the **Privacy & Security → Open Anyway** procedure for the app.
 
-The development proccess was an experiment, that followed the Waterfall process with the V-Model, with traceable requirements and verification linked to each phase. Basic reading is intended to work offline. The specification brings together the requested features, but their inclusion in the document does not mean they are already part of the first version.
-
-There will be a Pro Version in near feature with advanced AI integration, you will need to register to apply for beta testing.
-
-The project is licensed under the [Mozilla Public License 2.0](LICENSE).
-
-The app has not been approved by Apple and will not be submitted to Apple for approval. Distributed versions are not notarized, and macOS may display warnings when opening them.
-
-## Install a published release
-
-Download the installer (`.pkg`) for Apple Silicon from the [releases page](https://github.com/cquintella/theReader/releases). A `.zip` containing the app is also available.
+For the `.zip`, extract it first and apply the same procedure when opening the app. These steps create an exception for the selected software; they do not require disabling Gatekeeper for the whole system. See [Apple’s instructions](https://support.apple.com/en-us/102445).
 
 ### Verify the download
 
-In Terminal, calculate the SHA-256 hash of the downloaded file. For the 0.3.1 installer in Downloads:
+In Terminal, calculate the SHA-256 hash of the downloaded file. For the published **0.3.1** installer in Downloads:
 
 ```sh
 shasum -a 256 ~/Downloads/TheReader-0.3.1-macOS-arm64.pkg
 ```
 
-The hash for the published 0.3.1 installer must be:
+The resulting hash must match:
 
 ```text
 c64bacba2978deea080d940d12101002d5efe4bd20974bc573e3ebad2fef9022
 ```
 
-For the 0.3.1 `.zip`, run `shasum -a 256 ~/Downloads/TheReader-0.3.1-macOS-arm64.zip` and compare the result with:
+For the 0.3.1 `.zip`, run `shasum -a 256 ~/Downloads/TheReader-0.3.1-macOS-arm64.zip`. Its expected hash is:
 
 ```text
 7432905c2627ba5432d3d507ce8c2872fd8ce093532fd3a53ccda72c088c5bc0
 ```
 
-### Open the installer
+If the hashes differ, do not open the file. Download it again. These values apply only to 0.3.1; use the checksum file in the relevant release for other versions. A matching checksum confirms consistency with the published value, but does not establish authenticity or replace a digital signature or Apple notarization.
 
-The installer is not signed with an Apple Developer ID or notarized. After verifying the download, open the `.pkg` in Finder. If macOS blocks it, open **System Settings → Privacy & Security**, scroll to the security section, and choose **Open Anyway**. Confirm the prompt and complete the installation. The installed app may require the same steps when opened for the first time. For the `.zip`, extract it and follow the same process when opening the app.
+## Using theReader
 
-These steps create an exception for the selected software. See [Apple's instructions for opening apps safely](https://support.apple.com/en-us/102445). A checksum match does not prove that software is safe.
+Open a book with **File → Open Book**, `Command + O`, or by dragging an EPUB, MOBI, AZW3, or AZW4 file onto the window or Dock icon. Calibre is required for MOBI, AZW3, and AZW4 and must be installed at `/Applications/calibre.app`. Use the reader’s **Help** menu for the manual in English or Portuguese.
 
----
+To use theReader instead of Calibre’s internal viewer:
 
-## Building from scratches
+1. In Finder, select a file of the desired format, press `Command + I`, choose theReader under **Open with**, and click **Change All**. Repeat for each format.
+2. Close Calibre and run `./macos/configure-calibre.sh /Applications/calibre.app` from the project directory. The script disables Calibre’s internal viewer for EPUB, MOBI, AZW3, and AZW4. Alternatively, change the formats under Calibre’s **Preferences → Interface → Behavior**.
+3. Open a book from Calibre. Use `./macos/configure-calibre.sh --help` for details and reversal instructions.
 
-To build and run the initial window with Xcode and Swift installed:
+Calibre passes these formats to the macOS default application. See the [Calibre manual](https://manual.calibre-ebook.com/en/gui.html#view) and [Apple’s instructions for changing the default app](https://support.apple.com/guide/mac-help/mh35597/mac).
 
-```sh
-cargo build --manifest-path core/Cargo.toml
-cd macos
-swift run TheReader
-```
+## Project
 
-To create the development app bundle recognized by Finder and the Dock:
+The app is under development. Its development process was an experiment that followed Waterfall with the V-Model and traceable requirements. A Windows desktop interface is being explored separately and is not part of the published macOS release. A Pro version with advanced AI integration is planned; beta registration is not yet available.
+
+The project uses the [Mozilla Public License 2.0](LICENSE). See the [specification](docs/especificacao.md), [roadmap](docs/roadmap.md), and [visual identity manual](docs/identidade-visual.md) (Portuguese).
+
+To build the macOS app from source with Rust, Xcode, and Swift installed:
 
 ```sh
 ./macos/build-app.sh
 open macos/.build/TheReader.app
 ```
 
-To generate a macOS installer that installs the app in `/Applications`:
-
-```sh
-./macos/build-installer.sh
-open macos/.build/TheReader-0.3.1-macOS-arm64.pkg
-```
-
-The installer is not signed or notarized by Apple.
-
-### Using theReader with Calibre
-
-1. Install theReader in Applications and keep Calibre installed to open MOBI, AZW3, and AZW4 books.
-2. In Finder, select an EPUB file and press `Command + I`. Under **Open with**, choose theReader and click **Change All**. Repeat for MOBI, AZW3, and AZW4 as desired.
-3. Close Calibre and run the script below, providing the installation path. It disables Calibre's internal viewer for EPUB, MOBI, AZW3, and AZW4 while preserving the other formats. Alternatively, change these settings in Calibre under **Preferences → Interface → Behavior**.
-
-   ```sh
-   ./macos/configure-calibre.sh /Applications/calibre.app
-   ```
-
-   Use `./macos/configure-calibre.sh --help` for further instructions. To undo the change, re-enable the desired formats in Calibre's preferences.
-4. Open a book from Calibre. To choose a specific format for a book, secondary-click **View**.
-
-Calibre delegates formats that do not use its internal viewer to macOS. See the [Calibre manual](https://manual.calibre-ebook.com/en/gui.html#view) and [Apple's instructions for changing the default app](https://support.apple.com/guide/mac-help/mh35597/mac).
-
-To open files using the Dock icon, run the `.app` bundle. When launched with `swift run`, the app forwards execution to that bundle if it has already been built. Rebuild the bundle after code changes. MOBI, AZW3, and AZW4 conversion uses Calibre installed at `/Applications/calibre.app`. The bundle is intended for development and is not yet ready for distribution.
-
-The intended target is every Apple Silicon generation and the latest macOS release. The macOS 13 requirement declared in the package is provisional and does not yet implement that support policy; hardware and system requirements still need to be verified for distribution.
+To build the local installer, run `./macos/build-installer.sh`. The development bundle and installer are not notarized.
