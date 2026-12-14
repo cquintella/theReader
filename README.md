@@ -2,15 +2,15 @@
 
 # theReader
 
+[versão Português (Brasil)](README-pt.md)
+
 Have you ever felt that most ebook readers are clumsy and unattractive, lack features to help you find information, and make reading dense material a burden? That’s why I developed this product: to help me read without interruption.
 
 [Download theReader for macOS (Apple Silicon)](https://github.com/cquintella/theReader/releases/latest)
 
-[Esse arquivo em Português (Brasil)](README-pt.md)
-
-[Visual identity manual (Portuguese)](docs/identidade-visual.md)
-
 A lightweight, customizable open-source ebook reader developed in Rust and Swift, what means it has a native macOS interface.
+
+## The Project
 
 The project is under development. The SwiftUI app can initially open EPUB files and MOBI, AZW3 with reading organized by section. DRM-protected files are not supported nad won't will.
 
@@ -45,8 +45,6 @@ For the 0.3.1 `.zip`, run `shasum -a 256 ~/Downloads/TheReader-0.3.1-macOS-arm64
 ```text
 7432905c2627ba5432d3d507ce8c2872fd8ce093532fd3a53ccda72c088c5bc0
 ```
-
-If the hashes do not match, do not open the file; download it again. These hashes apply only to version 0.3.1. For other versions, use the checksum file provided with that release; the [0.3.1 checksum file](https://github.com/cquintella/theReader/releases/download/v0.3.1/SHA256SUMS-0.3.1.txt) lists both downloads. A matching hash verifies consistency with the published checksum; it does not replace an authenticated digital signature or Apple's notarization.
 
 ### Open the installer
 
